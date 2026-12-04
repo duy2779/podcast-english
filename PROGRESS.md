@@ -10,7 +10,7 @@
 | 0 | Khung dự án | ✅ Đã duyệt |
 | 1 | Đăng lên mạng và cài lên iPhone | ✅ Đã duyệt |
 | 2 | Lõi phụ đề (TDD) | ✅ Đã duyệt |
-| 3 | Script Whisper | ⏳ Chưa làm |
+| 3 | Script Whisper | ✅ Đã duyệt |
 | 4 | Import + Thư viện + lưu trữ | ⏳ Chưa làm |
 | 5 | Trình phát | ⏳ Chưa làm |
 | 6a | Phụ đề: hiển thị, highlight, tua | ⏳ Chưa làm |
@@ -69,3 +69,14 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - `src/core/words.ts`: `normalizeWord()` (chữ thường, bỏ dấu câu đầu/cuối, `'s`, `s'`, nháy cong; giữ `don't`, `well-known`).
 - `samples/sample.json`: 5 dòng mẫu đúng định dạng mục 3.
 - Việc còn dở: không. Đã duyệt 2026-12-04. Việc tiếp theo: Phase 3.
+
+### 2026-12-04 · Phase 3 (Script Whisper)
+- `tools/transcribe.py`: faster-whisper (CPU, int8), nhận file hoặc thư mục, xuất `<tên>.json` đúng mục 3 (mỗi từ một dòng), `--srt`, `--compress` (MP3 64 kbps mono qua PyAV, ghi vào thư mục `iphone/` cạnh file gốc), `--force`, `--model`, `--no-vad`, `--out`. Bỏ qua file đã có phụ đề.
+- `tools/requirements.txt`: `faster-whisper` + `av<17` (av 19 làm faster-whisper 1.2.1 lỗi `metadata_errors`).
+- `scripts/check-transcript.mjs` + `npm run check-transcript -- <file>`: kiểm tra JSON/SRT/VTT bằng chính code Phase 2 (qua Vite).
+- `.gitignore`: bỏ qua `*.mp3`, `*.wav`, `*.m4a`, `audio/`, `iphone/`.
+- README: mục "Tạo phụ đề bằng Whisper".
+- Chạy thử với giọng TTS Windows 19 giây (`audio/tts-test.wav`): nén 0,8 → 0,2 MB; `small.en` nhanh 4,4x thời lượng audio; JSON và SRT hợp lệ.
+- Chạy với podcast thật `audio/101a A Kiss (main).mp3` (1,4 phút): 21 dòng, 188 từ, 21 giây (nhanh 3,9x), JSON hợp lệ, chữ khớp lời nói. Nén 0,8 → 0,7 MB (file gốc vốn đã nhỏ).
+- Whisper hay ngắt dòng giữa câu, nên đã thêm `resegment()`: dựng lại dòng theo câu (dấu . ? !, bỏ qua Mr./Dr.…), tách thêm khi ngừng nói > 1,2 giây hoặc dòng dài quá 22 từ (cắt ở dấu phẩy). Tuỳ chọn `--keep-lines` giữ cách ngắt cũ. File thật: 21 → 25 dòng, mỗi dòng một câu, JSON hợp lệ.
+- Đã duyệt 2026-12-04. Việc tiếp theo: Phase 4.

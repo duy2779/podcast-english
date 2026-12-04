@@ -39,6 +39,28 @@ git push
 
 Khi có bản mới, app tự tải về ở lần mở sau. Nếu chưa thấy thay đổi, tắt hẳn app (vuốt lên) rồi mở lại.
 
+## Tạo phụ đề bằng Whisper (Windows)
+
+Cài một lần (cần Python 3.10+):
+
+```powershell
+python -m pip install --user -r tools/requirements.txt
+```
+
+Tạo phụ đề cho một file hoặc cả thư mục:
+
+```powershell
+python tools/transcribe.py "D:\Podcasts" --compress --srt
+```
+
+- Kết quả nằm trong `D:\Podcasts\iphone\`: `<tên>.mp3` (đã nén 64 kbps mono) và `<tên>.json` (phụ đề). Chép cả thư mục này sang iPhone.
+- Bỏ `--compress` thì file `.json` được ghi ngay cạnh file MP3 gốc.
+- File đã có phụ đề sẽ được bỏ qua. Thêm `--force` để làm lại.
+- Mỗi dòng phụ đề là một câu. Thêm `--keep-lines` để giữ cách ngắt dòng gốc của Whisper.
+- `--model`: `small.en` (mặc định) cân bằng giữa tốc độ và độ chính xác. `medium.en` chính xác hơn nhưng chậm khoảng 2–3 lần. Lần đầu dùng một model, script phải tải model về.
+- Tốc độ đo được (CPU, `small.en`): nhanh khoảng 4 lần thời lượng audio (đo trên podcast 1,4 phút: 21 giây), tức 1 giờ audio mất khoảng 15 phút.
+- Kiểm tra một file phụ đề: `npm run check-transcript -- "D:\Podcasts\iphone\tap-1.json"`
+
 ## Cấu trúc
 
 - `src/core/`: logic thuần, có test (Vitest).
