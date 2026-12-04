@@ -8,7 +8,7 @@
 | Phase | Tên | Trạng thái |
 |---|---|---|
 | 0 | Khung dự án | ✅ Đã duyệt |
-| 1 | Đăng lên mạng và cài lên iPhone | 👀 Chờ duyệt |
+| 1 | Đăng lên mạng và cài lên iPhone | ✅ Đã duyệt |
 | 2 | Lõi phụ đề (TDD) | ⏳ Chưa làm |
 | 3 | Script Whisper | ⏳ Chưa làm |
 | 4 | Import + Thư viện + lưu trữ | ⏳ Chưa làm |
@@ -59,4 +59,4 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Claude commit, tạo repo public https://github.com/duy2779/podcast-english, bật Pages (nguồn Actions), push. Lần deploy đầu đạt.
 - App: https://duy2779.github.io/podcast-english/ (trang và manifest trả về 200).
 - Nâng action lên bản mới (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5) vì bản cũ chạy Node 20 bị cảnh báo.
-- Việc còn dở (người dùng làm): cài lên iPhone, thử chế độ máy bay.
+- Người dùng đã cài lên iPhone và duyệt 2026-12-04. Việc tiếp theo: Phase 2.
