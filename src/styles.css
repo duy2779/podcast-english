@@ -53,3 +53,68 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   border: 1px dashed var(--surface-2); color: var(--text-dim); font-size: 15px; line-height: 1.5;
 }
 .placeholder b { color: var(--accent); font-weight: 600; }
+
+/* Library (Phase 4) */
+.icon-btn:disabled { opacity: 0.7; }
+.spinner {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2.4px solid currentColor; border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.library { display: flex; flex-direction: column; gap: 22px; margin-top: 12px; }
+.row-icon {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  background: var(--surface-2); color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+}
+.section-title { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+.section-hint { margin: 0 0 6px; font-size: 13px; color: var(--text-dim); }
+.episodes { list-style: none; margin: 0; padding: 0; }
+.ep-swipe {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; border-bottom: 1px solid var(--surface-2);
+}
+.ep-swipe:last-child { border-bottom: 0; }
+.ep-swipe::-webkit-scrollbar { display: none; }
+.ep {
+  flex: 0 0 100%; scroll-snap-align: start;
+  background: var(--bg); position: relative; box-shadow: 2px 0 0 var(--bg);
+  display: flex; gap: 14px; align-items: center; padding: 10px 0; min-height: 68px;
+}
+.ep-delete {
+  flex: 0 0 88px; scroll-snap-align: end;
+  background: #c8463c; color: #fff; font-weight: 600; font-size: 15px;
+}
+.ep-badge {
+  width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+  background: var(--surface-2); color: var(--text);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+}
+.ep-badge.active { background: var(--card-blue); color: var(--accent); }
+.ep-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ep-title { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep-meta { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text-dim); }
+.tag-warn {
+  font-size: 12px; font-weight: 600; color: var(--warn); background: var(--warn-bg);
+  border-radius: 6px; padding: 2px 7px;
+}
+.bar { display: block; height: 3px; border-radius: 2px; background: var(--surface-2); }
+.bar > span { display: block; height: 3px; border-radius: 2px; background: var(--accent); }
+.notice {
+  margin: 12px 0 0; padding: 12px 14px; border-radius: 14px;
+  background: var(--surface); font-size: 14px; line-height: 1.45;
+  display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere;
+}
+.notice.warn { background: var(--warn-bg); color: var(--warn); }
+.notice-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.notice-head b { color: var(--text); }
+.notice-close { width: 44px; height: 44px; margin: -12px -12px -12px 0; color: var(--text-dim); }
+.empty {
+  padding: 20px; border-radius: 16px; border: 1px dashed var(--surface-2);
+  color: var(--text-dim); font-size: 15px; line-height: 1.5;
+}
+.empty .section-title { color: var(--text); }
+.empty ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.empty b { color: var(--accent); }
+.empty code { font-size: 13px; color: var(--text-blue); overflow-wrap: anywhere; }

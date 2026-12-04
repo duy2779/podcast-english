@@ -226,3 +226,4 @@ Các quyết định Q1–Q4 đã chốt ở mục 9.
 - **Q3:** **có nghĩa tiếng Việt**, dùng nguồn Anh–Việt mở nhúng offline (Phase 7b).
 - **Q4:** **chỉ giao diện tối** như mẫu.
 - **Q5 (2026-12-04):** **giữ Import**, không đóng gói MP3 vào app. Tổng audio hơn 3 GB, vượt giới hạn khoảng 1 GB của GitHub Pages. Import một lần cả thư mục từ app Files. App đăng công khai được (không kèm MP3).
+- **Q6 (2026-12-04):** phụ đề tạo bằng Whisper **lưu cạnh file MP3** trong thư mục audio của người dùng (mỗi MP3 một file `.json` cùng tên). Khi dùng, import cả MP3 lẫn phụ đề của một lesson cùng lúc, app tự ghép theo tên (đã có ở Phase 4). **Không** đóng gói phụ đề lên GitHub, **không** tải audio từ cloud. Hiện chỉ chạy Whisper cho Volume 1 / Lesson 01; các lesson khác người dùng quyết định sau khi app xong.

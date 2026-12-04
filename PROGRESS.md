@@ -11,7 +11,7 @@
 | 1 | Đăng lên mạng và cài lên iPhone | ✅ Đã duyệt |
 | 2 | Lõi phụ đề (TDD) | ✅ Đã duyệt |
 | 3 | Script Whisper | ✅ Đã duyệt |
-| 4 | Import + Thư viện + lưu trữ | ⏳ Chưa làm |
+| 4 | Import + Thư viện + lưu trữ | ✅ Đã duyệt |
 | 5 | Trình phát | ⏳ Chưa làm |
 | 6a | Phụ đề: hiển thị, highlight, tua | ⏳ Chưa làm |
 | 6b | Phụ đề: tự cuộn, lặp câu, cỡ chữ | ⏳ Chưa làm |
@@ -33,6 +33,7 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Q3: có nghĩa tiếng Việt (Phase 7b, nguồn Anh–Việt mở, dùng offline).
 - Q4: chỉ giao diện tối.
 - Q5: giữ Import (audio hơn 3 GB, không đóng gói vào app). Phase 3 thêm `--compress`, Phase 4 thêm hướng dẫn chép file sang iPhone.
+- Q6: phụ đề lưu cạnh MP3 trong thư mục audio, import cả hai, app ghép theo tên. Không đóng gói phụ đề, không tải từ cloud. Mới chạy Whisper cho Lesson 01 (Volume 1).
 
 ## Nhật ký
 
@@ -80,3 +81,33 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Chạy với podcast thật `audio/101a A Kiss (main).mp3` (1,4 phút): 21 dòng, 188 từ, 21 giây (nhanh 3,9x), JSON hợp lệ, chữ khớp lời nói. Nén 0,8 → 0,7 MB (file gốc vốn đã nhỏ).
 - Whisper hay ngắt dòng giữa câu, nên đã thêm `resegment()`: dựng lại dòng theo câu (dấu . ? !, bỏ qua Mr./Dr.…), tách thêm khi ngừng nói > 1,2 giây hoặc dòng dài quá 22 từ (cắt ở dấu phẩy). Tuỳ chọn `--keep-lines` giữ cách ngắt cũ. File thật: 21 → 25 dòng, mỗi dòng một câu, JSON hợp lệ.
 - Đã duyệt 2026-12-04. Việc tiếp theo: Phase 4.
+
+### 2026-12-04 · Phase 4 (Import + Thư viện + lưu trữ)
+- Thêm `idb` (IndexedDB), `fake-indexeddb` (test). `npm test`: 40 test đạt (8 file). `tsc` và `npm run build` đạt.
+- `src/core/importer.ts`: phân loại file theo đuôi, `episodeId` (bỏ hoa/thường, khoảng trắng thừa, chuẩn Unicode), `groupFiles` ghép MP3 với phụ đề cùng tên (JSON ưu tiên hơn SRT/VTT).
+- `src/core/format.ts`: `formatDuration`, `progressLabel` ("Chưa nghe", "Đã nghe 31%", "Đã nghe xong"), `episodeBadge` (số tập đầu tên, vd. `101a`, hoặc chữ cái đầu).
+- `src/storage/db.ts`: DB `podcast-english` v1, store `episodes` (key `id`), `dictionary`, `savedWords` (autoIncrement, index `byWord`, `byEpisode`); `listEpisodes`, `getEpisode`, `putEpisode`, `deleteEpisode`, `savePosition`, `countSavedWords`, `requestPersistentStorage`.
+- `src/storage/library.ts`: `importFiles()` đọc + kiểm tra phụ đề (code Phase 2), lấy thời lượng từ metadata audio, import lại giữ vị trí nghe, phụ đề import riêng thì gắn vào tập đã có, báo lỗi từng file bằng tiếng Việt.
+- `src/screens/Library.tsx` + CSS: nút ＋ (chọn nhiều file, không đặt `accept` vì iOS làm mờ .srt/.vtt/.json), thông báo kết quả import, thẻ "Từ đã lưu" (đếm thật), danh sách "Tất cả tập" theo thiết kế, nhãn "Chưa có phụ đề", vuốt trái để hiện nút Xoá (có hỏi lại), màn trống hướng dẫn 2 bước. Bấm vào tập mở `#/player?id=<id>` (Phase 5 dùng). Bỏ danh sách link tạm tới các màn hình trống.
+- README: mục "Chép podcast sang iPhone và import vào app".
+- Đã thử trên trình duyệt (khung iPhone): import 5 file (2 tập, 1 JSON lỗi, 1 file lạ), tải lại trang vẫn còn, vuốt + xoá, màn trống. Không lỗi console.
+- Đổi hướng (Q6): phụ đề lưu cạnh MP3, import cả hai. Đã chạy Whisper cho Volume 1 Lesson 01 (4 JSON hợp lệ).
+- Đã duyệt, commit và push 2026-12-04. Việc tiếp theo: Phase 5 (gồm thẻ "Đang nghe dở" và trình phát thu nhỏ).
+
+## Chạy Whisper cho audio của người dùng (theo Q6)
+
+Khi người dùng gõ **"Chạy Whisper cho <Volume/Lesson>"** (vd. "Chạy Whisper cho Volume 1 Lesson 02–10"), làm như sau, không hỏi lại:
+
+- Gốc audio: `audio/EffortlessEnglishClub.vn/EffortlessEnglishClub.vn/` (khoảng 3,4 GB, 485 MP3, tên file không trùng). Cấu trúc: `(Level N) …/(Volume N) …/Lesson NN/*.mp3`. Mỗi lesson thường có 4 MP3 (`main`, `vb`, `ms A`, `ms B`).
+  - Volume 1 = `(Level 2) Original Course/(Volume 1) Original English Lessons` (39 lesson, 164 MP3, 28,9 giờ).
+  - Các volume khác: 2 Flow, 3 Business (Level 2), 4 Power (Level 3), 5 Real (Level 4), 6 VIP (Level 5).
+- Lệnh cho một lesson (chạy nền, mỗi lesson một lệnh, **không** dùng `--compress`, để file JSON nằm ngay cạnh MP3):
+  `python tools/transcribe.py "<đường dẫn Lesson NN>"`
+- Script chỉ đọc đúng thư mục được chỉ định (không vào thư mục con) và tự bỏ qua MP3 đã có `.json`.
+- Tốc độ: nhanh khoảng 4 lần thời lượng audio (`small.en`, CPU); Volume 1 mất khoảng 7 giờ.
+- Chạy xong: kiểm tra từng JSON bằng `npm run check-transcript -- "<file.json>"`, rồi ghi lesson đã xong vào bảng dưới.
+- Người dùng tự chạy được bằng PowerShell (không tốn token), xem lệnh vòng lặp trong README, mục "Tạo phụ đề bằng Whisper".
+
+| Volume | Lesson đã có phụ đề | Ghi chú |
+|---|---|---|
+| 1 | 01 (2026-12-04) | 4 file, 38,6 phút audio, chạy 10 phút (nhanh 3,2–4,3x), JSON hợp lệ |

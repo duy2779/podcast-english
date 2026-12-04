@@ -61,9 +61,33 @@ python tools/transcribe.py "D:\Podcasts" --compress --srt
 - Tốc độ đo được (CPU, `small.en`): nhanh khoảng 4 lần thời lượng audio (đo trên podcast 1,4 phút: 21 giây), tức 1 giờ audio mất khoảng 15 phút.
 - Kiểm tra một file phụ đề: `npm run check-transcript -- "D:\Podcasts\iphone\tap-1.json"`
 
+Chạy cho cả một volume (mỗi lesson một thư mục, JSON nằm cạnh MP3; chạy lại sẽ làm tiếp phần còn thiếu):
+
+```powershell
+Get-ChildItem "audio\EffortlessEnglishClub.vn\EffortlessEnglishClub.vn\(Level 2) Original Course\(Volume 1) Original English Lessons" -Directory | ForEach-Object { python tools/transcribe.py $_.FullName }
+```
+
+## Chép podcast sang iPhone và import vào app
+
+Mỗi tập cần file MP3 và file phụ đề **cùng tên** (vd. `tap-1.mp3` + `tap-1.json`; cũng nhận `.srt`, `.vtt`). Chép cả thư mục `iphone\` (do script Whisper tạo) sang app **Files** bằng một trong các cách:
+
+- **iCloud Drive** (dễ nhất): cài iCloud cho Windows (Microsoft Store), đăng nhập Apple ID, bật iCloud Drive. Chép thư mục vào mục **iCloud Drive** trong File Explorer. Trên iPhone: Files → iCloud Drive. Nên bấm giữ thư mục → **Tải về** để file có sẵn khi offline.
+- **Google Drive / OneDrive**: tải thư mục lên từ trình duyệt, cài app Google Drive/OneDrive trên iPhone. Trong Files → Duyệt → bấm ⋯ → Sửa → bật Drive/OneDrive.
+- **USB (cáp)**: cắm iPhone vào máy, mở **Apple Devices** (hoặc iTunes) → Tệp → kéo file vào một app có thư mục riêng (vd. VLC). File hiện trong Files → Trên iPhone.
+
+Import trong app:
+
+1. Mở app → bấm **＋** ở góc trên → **Chọn tệp**.
+2. Vào thư mục, bấm **Chọn** (góc phải trên) → chọn tất cả MP3 và phụ đề → **Mở**.
+3. App tự ghép MP3 với phụ đề cùng tên. Tập không có phụ đề có nhãn "Chưa có phụ đề"; import riêng file phụ đề sau cũng được (giữ nguyên chỗ đang nghe).
+4. Vuốt sang trái trên một tập để **Xoá**.
+
+Audio được lưu trong app (IndexedDB), nên sau khi import có thể xoá bản trong Files. App xin quyền lưu trữ lâu dài để iOS không tự xoá dữ liệu.
+
 ## Cấu trúc
 
 - `src/core/`: logic thuần, có test (Vitest).
 - `src/screens/`: các màn hình (Preact).
+- `src/storage/`: IndexedDB (`db.ts`) và import file (`library.ts`).
 - `scripts/gen-icons.mjs`: sinh icon tạm (`npm run icons`).
 - Kế hoạch: `PLAN.md`. Tiến độ: `PROGRESS.md`.
