@@ -111,3 +111,6 @@ Khi người dùng gõ **"Chạy Whisper cho <Volume/Lesson>"** (vd. "Chạy Whi
 | Volume | Lesson đã có phụ đề | Ghi chú |
 |---|---|---|
 | 1 | 01 (2026-12-04) | 4 file, 38,6 phút audio, chạy 10 phút (nhanh 3,2–4,3x), JSON hợp lệ |
+
+### 2026-12-04 · Sửa nhỏ sau Phase 4
+- Chặn zoom trên iPhone (chạm 2 lần và dùng 2 ngón): viewport `maximum-scale=1, user-scalable=no`, CSS `touch-action: manipulation`, chặn sự kiện `gesture*` và `touchmove` nhiều ngón trong `main.tsx`. Ô nhập chữ ≥16px để iOS không tự zoom khi gõ. Cỡ chữ phụ đề sẽ chỉnh trong app (Phase 6b).

@@ -32,5 +32,17 @@ function App() {
   return <Screen />;
 }
 
+// App-like feel: block pinch zoom (iOS ignores user-scalable=no in some modes).
+for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+}
+document.addEventListener(
+  'touchmove',
+  (e) => {
+    if (e.touches.length > 1) e.preventDefault();
+  },
+  { passive: false },
+);
+
 registerSW({ immediate: true });
 render(<App />, document.getElementById('app')!);
