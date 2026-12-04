@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "language": "en",
+  "title": "Episode 12 – Small habits",
+  "audioFile": "episode-12.mp3",
+  "duration": 1834.2,
+  "segments": [
+    {
+      "start": 12.4,
+      "end": 16.85,
+      "text": "Most of us think change has to be dramatic.",
+      "words": [
+        { "w": "Most", "s": 12.4, "e": 12.88 },
+        { "w": "of", "s": 12.92, "e": 13.19 },
+        { "w": "us", "s": 13.23, "e": 13.5 },
+        { "w": "think", "s": 13.54, "e": 14.12 },
+        { "w": "change", "s": 14.16, "e": 14.84 },
+        { "w": "has", "s": 14.88, "e": 15.26 },
+        { "w": "to", "s": 15.3, "e": 15.57 },
+        { "w": "be", "s": 15.61, "e": 15.88 },
+        { "w": "dramatic.", "s": 15.92, "e": 16.81 }
+      ]
+    },
+    {
+      "start": 17.3,
+      "end": 21.1,
+      "text": "We imagine a single moment that turns everything around.",
+      "words": [
+        { "w": "We", "s": 17.3, "e": 17.46 },
+        { "w": "imagine", "s": 17.5, "e": 18.01 },
+        { "w": "a", "s": 18.05, "e": 18.14 },
+        { "w": "single", "s": 18.18, "e": 18.62 },
+        { "w": "moment", "s": 18.66, "e": 19.09 },
+        { "w": "that", "s": 19.13, "e": 19.43 },
+        { "w": "turns", "s": 19.47, "e": 19.84 },
+        { "w": "everything", "s": 19.88, "e": 20.59 },
+        { "w": "around.", "s": 20.63, "e": 21.06 }
+      ]
+    },
+    {
+      "start": 21.6,
+      "end": 25.4,
+      "text": "But habits work more like compound interest.",
+      "words": [
+        { "w": "But", "s": 21.6, "e": 21.91 },
+        { "w": "habits", "s": 21.95, "e": 22.51 },
+        { "w": "work", "s": 22.55, "e": 22.94 },
+        { "w": "more", "s": 22.98, "e": 23.37 },
+        { "w": "like", "s": 23.41, "e": 23.81 },
+        { "w": "compound", "s": 23.85, "e": 24.58 },
+        { "w": "interest.", "s": 24.62, "e": 25.36 }
+      ]
+    },
+    {
+      "start": 26,
+      "end": 29.7,
+      "text": "One percent better every day doesn't look like much.",
+      "words": [
+        { "w": "One", "s": 26, "e": 26.25 },
+        { "w": "percent", "s": 26.29, "e": 26.83 },
+        { "w": "better", "s": 26.87, "e": 27.34 },
+        { "w": "every", "s": 27.38, "e": 27.77 },
+        { "w": "day", "s": 27.81, "e": 28.06 },
+        { "w": "doesn't", "s": 28.1, "e": 28.57 },
+        { "w": "look", "s": 28.61, "e": 28.93 },
+        { "w": "like", "s": 28.97, "e": 29.3 },
+        { "w": "much.", "s": 29.34, "e": 29.66 }
+      ]
+    },
+    {
+      "start": 30.2,
+      "end": 34.05,
+      "text": "After a year, though, you're almost forty times better.",
+      "words": [
+        { "w": "After", "s": 30.2, "e": 30.6 },
+        { "w": "a", "s": 30.64, "e": 30.75 },
+        { "w": "year,", "s": 30.79, "e": 31.12 },
+        { "w": "though,", "s": 31.16, "e": 31.64 },
+        { "w": "you're", "s": 31.68, "e": 32.09 },
+        { "w": "almost", "s": 32.13, "e": 32.6 },
+        { "w": "forty", "s": 32.64, "e": 33.05 },
+        { "w": "times", "s": 33.09, "e": 33.49 },
+        { "w": "better.", "s": 33.53, "e": 34.01 }
+      ]
+    }
+  ]
+}

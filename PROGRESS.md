@@ -9,7 +9,7 @@
 |---|---|---|
 | 0 | Khung dự án | ✅ Đã duyệt |
 | 1 | Đăng lên mạng và cài lên iPhone | ✅ Đã duyệt |
-| 2 | Lõi phụ đề (TDD) | ⏳ Chưa làm |
+| 2 | Lõi phụ đề (TDD) | ✅ Đã duyệt |
 | 3 | Script Whisper | ⏳ Chưa làm |
 | 4 | Import + Thư viện + lưu trữ | ⏳ Chưa làm |
 | 5 | Trình phát | ⏳ Chưa làm |
@@ -60,3 +60,12 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - App: https://duy2779.github.io/podcast-english/ (trang và manifest trả về 200).
 - Nâng action lên bản mới (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5) vì bản cũ chạy Node 20 bị cảnh báo.
 - Người dùng đã cài lên iPhone và duyệt 2026-12-04. Việc tiếp theo: Phase 2.
+
+### 2026-12-04 · Phase 2 (Lõi phụ đề, TDD)
+- Viết test trước, chạy thấy đỏ, rồi mới viết code. `npm test`: 27 test đạt (5 file). `tsc --noEmit` đạt.
+- `src/core/transcript.ts`: kiểu `Word`/`Segment`/`Transcript`, `parseTranscriptJson()` kiểm tra file JSON, báo lỗi tiếng Việt có đường dẫn (vd. `segments[3].words[0].e phải là số ≥ 0`), bỏ BOM, tự sắp xếp theo thời gian, dòng thiếu `words` thì ước lượng. Cờ `estimated` = thời gian từ là ước lượng.
+- `src/core/srt.ts`: `parseSubtitles()` đọc SRT và VTT (CRLF, nhiều dòng, thẻ `<i>`, NOTE, cue id, mốc `mm:ss.mmm`); `estimateWords()` chia thời gian theo số chữ cái.
+- `src/core/sync.ts`: `findSegmentIndex`, `findWordIndex`, `locate` (tìm kiếm nhị phân). Khoảng lặng giữa 2 dòng vẫn giữ dòng trước.
+- `src/core/words.ts`: `normalizeWord()` (chữ thường, bỏ dấu câu đầu/cuối, `'s`, `s'`, nháy cong; giữ `don't`, `well-known`).
+- `samples/sample.json`: 5 dòng mẫu đúng định dạng mục 3.
+- Việc còn dở: không. Đã duyệt 2026-12-04. Việc tiếp theo: Phase 3.
