@@ -55,5 +55,8 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Chốt Q5: giữ Import (audio hơn 3 GB). Đã ghi vào PLAN.md mục 7 (Phase 3: `--compress`; Phase 4: hướng dẫn chép file) và mục 9.
 - `.github/workflows/deploy.yml`: push lên `main` thì chạy `npm ci`, `npm test`, `npm run build` rồi đăng `dist/` lên GitHub Pages. Đã chạy thử đủ các bước trên máy: đạt.
 - `README.md`: hướng dẫn tạo repo, bật Pages, push, cài lên iPhone.
-- `git init` (nhánh `main`), đã `git add` mọi file, thêm `.gitattributes` (LF). **Chưa commit**: máy chưa có `git config user.name/email`, người dùng tự commit theo README bước 4–5 (dùng email noreply của GitHub để không lộ email thật).
-- Việc còn dở (người dùng làm): tạo repo, bật Pages, commit + push, cài lên iPhone, thử chế độ máy bay.
+- Cài GitHub CLI (winget), người dùng tự `gh auth login` (tài khoản `duy2779`). Git của dự án dùng email noreply.
+- Claude commit, tạo repo public https://github.com/duy2779/podcast-english, bật Pages (nguồn Actions), push. Lần deploy đầu đạt.
+- App: https://duy2779.github.io/podcast-english/ (trang và manifest trả về 200).
+- Nâng action lên bản mới (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5) vì bản cũ chạy Node 20 bị cảnh báo.
+- Việc còn dở (người dùng làm): cài lên iPhone, thử chế độ máy bay.
