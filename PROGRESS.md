@@ -12,7 +12,7 @@
 | 2 | Lõi phụ đề (TDD) | ✅ Đã duyệt |
 | 3 | Script Whisper | ✅ Đã duyệt |
 | 4 | Import + Thư viện + lưu trữ | ✅ Đã duyệt |
-| 5 | Trình phát | ⏳ Chưa làm |
+| 5 | Trình phát | ✅ Đã duyệt |
 | 6a | Phụ đề: hiển thị, highlight, tua | ⏳ Chưa làm |
 | 6b | Phụ đề: tự cuộn, lặp câu, cỡ chữ | ⏳ Chưa làm |
 | 7 | Từ điển | ⏳ Chưa làm |
@@ -93,6 +93,14 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Đã thử trên trình duyệt (khung iPhone): import 5 file (2 tập, 1 JSON lỗi, 1 file lạ), tải lại trang vẫn còn, vuốt + xoá, màn trống. Không lỗi console.
 - Đổi hướng (Q6): phụ đề lưu cạnh MP3, import cả hai. Đã chạy Whisper cho Volume 1 Lesson 01 (4 JSON hợp lệ).
 - Đã duyệt, commit và push 2026-12-04. Việc tiếp theo: Phase 5 (gồm thẻ "Đang nghe dở" và trình phát thu nhỏ).
+
+### 2026-12-05 · Phase 5 (Trình phát)
+- `src/core/playback.ts` + test: danh sách tốc độ 0.5–2×, `nextSpeed`, `formatRate`, `clampTime`, `skipTime`, `resumeAt` (nghe xong ≥97% thì phát lại từ đầu), `remainingLabel` ("Còn 19 phút"). `router.ts` thêm `routeParam`. `npm test`: 52 test đạt. `tsc` và `npm run build` đạt.
+- `src/player/engine.ts`: một thẻ `<audio>` dùng chung cả app (chuyển màn hình vẫn phát), `usePlayer()`. Giữ cao độ khi đổi tốc độ (`preservesPitch`). Lưu vị trí mỗi 5 giây khi đang phát, khi tạm dừng, hết bài, app chạy nền (`visibilitychange`) và `pagehide`. Nhớ tập cuối và tốc độ trong `localStorage`, mở lại app thì nạp lại tập đó (tạm dừng). Media Session: tên tập, icon, play/pause, ±15 giây, kéo thanh tua trên màn hình khóa (không đăng ký previous/next track để iOS hiện nút 15 giây).
+- `src/screens/Player.tsx` theo mẫu: nút thu nhỏ, ô số tập, tên, thanh tua (`input range`), thời gian còn lại, tốc độ, ±15 giây, play/pause. Chỗ nút lặp câu để trống (Phase 6b); thẻ Phụ đề tạm hiện chữ, mở `#/lyrics` (Phase 6a làm tiếp).
+- `src/screens/MiniPlayer.tsx`: trình phát thu nhỏ ở đáy các màn hình (trừ Trình phát và Phụ đề), có thanh tiến độ mảnh. Thư viện có thẻ "Đang nghe dở" (còn bao nhiêu phút, tốc độ, nút phát). Xoá tập đang phát thì trình phát được dọn.
+- Đã thử trên trình duyệt (khung iPhone): mở tập nghe tiếp đúng vị trí đã lưu, phát, tua +15, đổi tốc độ, thu nhỏ, tạm dừng ở trình phát thu nhỏ, tải lại trang vẫn đúng vị trí và tốc độ. Không lỗi console. Màn hình khóa chỉ kiểm tra được trên iPhone thật.
+- Việc còn dở: không. Đã duyệt, commit và push 2026-12-05. Việc tiếp theo: Phase 6a.
 
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 

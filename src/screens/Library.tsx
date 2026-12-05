@@ -3,7 +3,9 @@ import { href } from '../core/router';
 import { episodeBadge, formatDuration, progressLabel, progressRatio } from '../core/format';
 import { countSavedWords, deleteEpisode, listEpisodes, requestPersistentStorage, type Episode } from '../storage/db';
 import { importFiles, type ImportReport } from '../storage/library';
-import { Chevron } from './ui';
+import { remainingLabel, formatRate } from '../core/playback';
+import { savePositionNow, toggle, unloadIfCurrent, usePlayer } from '../player/engine';
+import { Chevron, PauseIcon, PlayIcon } from './ui';
 
 export function Library() {
   const [episodes, setEpisodes] = useState<Episode[] | null>(null);
@@ -13,6 +15,7 @@ export function Library() {
   const input = useRef<HTMLInputElement>(null);
 
   const reload = async () => {
+    await savePositionNow();
     setEpisodes(await listEpisodes());
     setSaved(await countSavedWords());
   };
@@ -40,6 +43,7 @@ export function Library() {
 
   const onDelete = async (ep: Episode) => {
     if (!confirm(`Xoá tập "${ep.title}" khỏi app?`)) return;
+    unloadIfCurrent(ep.id);
     await deleteEpisode(ep.id);
     await reload();
   };
@@ -64,6 +68,7 @@ export function Library() {
       {report && <ImportNotice report={report} onClose={() => setReport(null)} />}
 
       <div class="library">
+        <NowListening />
         <a class="row" href={href('saved')}>
           <span class="row-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
@@ -117,6 +122,36 @@ function EpisodeRow({ ep, onDelete }: { ep: Episode; onDelete: () => void }) {
       </a>
       <button class="ep-delete" onClick={onDelete} aria-label={`Xoá tập ${ep.title}`}>Xoá</button>
     </li>
+  );
+}
+
+/** "Đang nghe dở" card for the loaded episode, until it is finished. */
+function NowListening() {
+  const p = usePlayer();
+  if (!p.id || p.duration <= 0) return null;
+  const ratio = progressRatio(p.time, p.duration);
+  if (ratio <= 0 || ratio >= 0.97) return null;
+  return (
+    <div class="resume">
+      <a class="resume-link" href={`${href('player')}?id=${encodeURIComponent(p.id)}`}>
+        <span class="eyebrow blue">Đang nghe dở</span>
+        <span class="resume-row">
+          <span class="resume-badge" aria-hidden="true">{episodeBadge(p.title)}</span>
+          <span class="resume-body">
+            <span class="resume-title">{p.title}</span>
+            <span class="resume-meta">
+              {remainingLabel(p.time, p.duration)} · {formatRate(p.rate)}
+            </span>
+          </span>
+        </span>
+        <span class="bar light" aria-hidden="true">
+          <span style={{ width: `${Math.round(ratio * 100)}%` }} />
+        </span>
+      </a>
+      <button class="resume-play" onClick={toggle} aria-label={p.playing ? 'Tạm dừng' : 'Nghe tiếp'}>
+        {p.playing ? <PauseIcon /> : <PlayIcon />}
+      </button>
+    </div>
   );
 }
 

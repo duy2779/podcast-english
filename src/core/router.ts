@@ -10,3 +10,9 @@ export function parseRoute(hash: string): Route {
 export function href(route: Route): string {
   return route === 'library' ? '#/' : `#/${route}`;
 }
+
+/** Query value from a hash like `#/player?id=abc`, or null. */
+export function routeParam(hash: string, key: string): string | null {
+  const q = hash.indexOf('?');
+  return q < 0 ? null : new URLSearchParams(hash.slice(q + 1)).get(key);
+}

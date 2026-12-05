@@ -9,6 +9,8 @@ import { Player } from './screens/Player';
 import { Lyrics } from './screens/Lyrics';
 import { WordSheet } from './screens/WordSheet';
 import { SavedWords } from './screens/SavedWords';
+import { MiniPlayer } from './screens/MiniPlayer';
+import { restoreLast, usePlayer } from './player/engine';
 
 const SCREENS: Record<Route, () => preact.JSX.Element> = {
   library: Library,
@@ -29,7 +31,17 @@ function App() {
     return () => removeEventListener('hashchange', onHash);
   }, []);
   const Screen = SCREENS[route];
-  return <Screen />;
+  const { id } = usePlayer();
+  const showMini = !!id && route !== 'player' && route !== 'lyrics';
+  useEffect(() => {
+    document.body.classList.toggle('with-mini', showMini);
+  }, [showMini]);
+  return (
+    <>
+      <Screen />
+      {showMini && <MiniPlayer />}
+    </>
+  );
 }
 
 // App-like feel: block pinch zoom (iOS ignores user-scalable=no in some modes).
@@ -45,4 +57,5 @@ document.addEventListener(
 );
 
 registerSW({ immediate: true });
+restoreLast();
 render(<App />, document.getElementById('app')!);
