@@ -3,7 +3,7 @@ import { href } from '../core/router';
 import { episodeBadge, formatDuration, progressLabel, progressRatio } from '../core/format';
 import { countSavedWords, deleteEpisode, listEpisodes, requestPersistentStorage, type Episode } from '../storage/db';
 import { importFiles, type ImportReport } from '../storage/library';
-import { remainingLabel, formatRate } from '../core/playback';
+import { remainingLabel } from '../core/playback';
 import { savePositionNow, toggle, unloadIfCurrent, usePlayer } from '../player/engine';
 import { Chevron, PauseIcon, PlayIcon } from './ui';
 
@@ -140,7 +140,7 @@ function NowListening() {
           <span class="resume-body">
             <span class="resume-title">{p.title}</span>
             <span class="resume-meta">
-              {remainingLabel(p.time, p.duration)} · {formatRate(p.rate)}
+              {remainingLabel(p.time, p.duration)}
             </span>
           </span>
         </span>

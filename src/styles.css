@@ -153,19 +153,14 @@ input, textarea, select { font-size: 16px; }
 }
 .seek input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 7px; background: var(--text); border: 0; }
 .seek-times { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.controls { display: flex; align-items: center; justify-content: space-between; }
-.pill {
-  min-width: 52px; height: 44px; padding: 0 10px; border-radius: 22px; background: var(--surface-2);
-  font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
-}
-.pill-slot { width: 52px; }
+.controls { display: flex; align-items: center; justify-content: center; gap: 36px; }
 .skip { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; position: relative; }
 .skip span { position: absolute; font-size: 10px; font-weight: 700; top: 20px; }
 .play-big {
   width: 72px; height: 72px; border-radius: 36px; background: var(--text); color: var(--bg);
   display: flex; align-items: center; justify-content: center;
 }
-.play-big:active, .skip:active, .pill:active { transform: scale(0.94); }
+.play-big:active, .skip:active { transform: scale(0.94); }
 .lyrics-card {
   flex: 1; min-height: 96px; background: var(--card-blue); border-radius: 20px; padding: 16px 18px;
   display: flex; flex-direction: column; gap: 10px; overflow: hidden;

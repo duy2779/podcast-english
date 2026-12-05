@@ -7,7 +7,7 @@
 
 Web app cài lên màn hình chính iPhone (PWA) để học tiếng Anh qua podcast:
 
-1. Phát file MP3 import từ app Files. Có play/pause, tua, nhảy ±15 giây, chỉnh tốc độ 0.5–2×, và vẫn phát khi khóa màn hình.
+1. Phát file MP3 import từ app Files. Có play/pause, tua, nhảy ±15 giây, và vẫn phát khi khóa màn hình.
 2. Màn hình phụ đề giống lời bài hát trên Spotify: phụ đề tự cuộn theo audio và tô sáng **dòng** cùng **từ** đang được đọc. Chạm vào một dòng để nhảy tới đoạn đó.
 3. Chạm vào một từ để mở từ điển: định nghĩa, phiên âm, nút nghe phát âm, ví dụ, câu gốc trong podcast. Có nút lưu từ.
 4. Dùng cá nhân, không qua App Store, chạy offline sau lần mở đầu tiên.
@@ -95,7 +95,7 @@ File `<tên-podcast>.json` đặt cạnh file `.mp3` cùng tên:
 - Khi chưa có tập nào: hướng dẫn 2 bước (tạo phụ đề bằng script, rồi import).
 
 ### 5.2 Trình phát
-- Tên tập, thanh tua có thời gian, nút ⏮15s / ▶︎ / ⏭15s, chọn tốc độ (0.5, 0.75, 1, 1.25, 1.5, 2).
+- Tên tập, thanh tua có thời gian, nút ⏮15s / ▶︎ / ⏭15s. Không có chỉnh tốc độ (Q7).
 - Thẻ xem trước phụ đề (3 dòng quanh vị trí đang phát). Chạm vào thẻ để mở toàn màn hình phụ đề.
 - Lưu vị trí nghe mỗi 5 giây và khi rời app, mở lại sẽ nghe tiếp từ chỗ cũ.
 - Media Session: tên tập và nút play/tua hiện trên màn hình khóa.
@@ -106,7 +106,7 @@ File `<tên-podcast>.json` đặt cạnh file `.mp3` cùng tên:
 - Dòng đang phát luôn được cuộn tới khoảng 1/3 chiều cao màn hình. Highlight cập nhật theo `requestAnimationFrame`, vì sự kiện `timeupdate` chỉ khoảng 4 lần/giây nên highlight từ sẽ bị giật.
 - Khi người dùng tự cuộn, tạm dừng tự động cuộn và hiện nút **"↓ Về đoạn đang phát"**.
 - **Chạm vào từ thì mở từ điển, chạm vào mốc thời gian nhỏ phía trên dòng thì nhảy audio tới dòng đó** (xem câu hỏi Q1).
-- Thanh điều khiển gọn ở cuối màn hình: tua, play/pause, tốc độ, nút **lặp lại câu** (A-B một dòng, hữu ích để luyện nghe).
+- Thanh điều khiển gọn ở cuối màn hình: tua, play/pause, nút **lặp lại câu** (A-B một dòng, hữu ích để luyện nghe).
 
 ### 5.4 Từ điển (bottom sheet)
 - Kéo lên từ dưới, phụ đề vẫn thấy phía sau. Mặc định **tạm dừng audio** khi mở và phát tiếp khi đóng (Q2).
@@ -174,8 +174,8 @@ Cỡ phase: **S** = nhỏ (khoảng nửa phiên), **M** = vừa (khoảng 1 phi
 - Bạn kiểm tra (trên iPhone): import MP3 + JSON từ Files, tắt hẳn app rồi mở lại vẫn còn, xoá được một tập.
 
 **Phase 5 · Trình phát** (M)
-- Làm: màn hình Trình phát và trình phát thu nhỏ, play/pause, thanh tua, ±15 giây, tốc độ, lưu vị trí nghe, Media Session (màn hình khóa).
-- Bạn kiểm tra: nghe khi khóa màn hình, bấm play/pause và tua từ màn hình khóa, mở lại app nghe tiếp đúng chỗ, đổi tốc độ không bị méo tiếng.
+- Làm: màn hình Trình phát và trình phát thu nhỏ, play/pause, thanh tua, ±15 giây, lưu vị trí nghe, Media Session (màn hình khóa).
+- Bạn kiểm tra: nghe khi khóa màn hình, bấm play/pause và tua từ màn hình khóa, mở lại app nghe tiếp đúng chỗ.
 
 **Phase 6 · Phụ đề đồng bộ** (L ✂️, cần chốt Q1 trước)
 - **6a:** hiển thị phụ đề, highlight dòng và từ theo `requestAnimationFrame`, chạm mốc thời gian để tua, khung xem trước phụ đề ở màn Trình phát.
@@ -227,3 +227,4 @@ Các quyết định Q1–Q4 đã chốt ở mục 9.
 - **Q4:** **chỉ giao diện tối** như mẫu.
 - **Q5 (2026-12-04):** **giữ Import**, không đóng gói MP3 vào app. Tổng audio hơn 3 GB, vượt giới hạn khoảng 1 GB của GitHub Pages. Import một lần cả thư mục từ app Files. App đăng công khai được (không kèm MP3).
 - **Q6 (2026-12-04):** phụ đề tạo bằng Whisper **lưu cạnh file MP3** trong thư mục audio của người dùng (mỗi MP3 một file `.json` cùng tên). Khi dùng, import cả MP3 lẫn phụ đề của một lesson cùng lúc, app tự ghép theo tên (đã có ở Phase 4). **Không** đóng gói phụ đề lên GitHub, **không** tải audio từ cloud. Hiện chỉ chạy Whisper cho Volume 1 / Lesson 01; các lesson khác người dùng quyết định sau khi app xong.
+- **Q7 (2026-12-05):** **bỏ chỉnh tốc độ phát** (nghe nhanh/chậm), người dùng không cần. Audio luôn phát ở 1×. Phase 6b cũng không có nút tốc độ.

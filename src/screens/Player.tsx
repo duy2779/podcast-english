@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { href, routeParam } from '../core/router';
 import { episodeBadge, formatDuration } from '../core/format';
-import { SKIP_SECONDS, formatRate } from '../core/playback';
-import { cycleRate, load, seek, skip, toggle, usePlayer } from '../player/engine';
+import { SKIP_SECONDS } from '../core/playback';
+import { load, seek, skip, toggle, usePlayer } from '../player/engine';
 import { PauseIcon, PlayIcon, Placeholder } from './ui';
 
 export function Player() {
@@ -69,9 +69,6 @@ export function Player() {
           </div>
 
           <div class="controls">
-            <button class="pill" onClick={cycleRate} aria-label={`Tốc độ phát ${formatRate(p.rate)}. Bấm để đổi`}>
-              {formatRate(p.rate)}
-            </button>
             <button class="skip" onClick={() => skip(-SKIP_SECONDS)} aria-label="Lùi 15 giây">
               <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /></svg>
               <span>15</span>
@@ -83,8 +80,6 @@ export function Player() {
               <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7" /><path d="M20 4v4h-4" /></svg>
               <span>15</span>
             </button>
-            {/* Slot for "repeat sentence" (Phase 6b). */}
-            <span class="pill-slot" aria-hidden="true" />
           </div>
 
           <a class="lyrics-card" href={`${href('lyrics')}?id=${encodeURIComponent(p.id ?? '')}`}>

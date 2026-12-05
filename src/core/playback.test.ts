@@ -1,25 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPEEDS, clampTime, formatRate, nextSpeed, remainingLabel, resumeAt, skipTime } from './playback';
-
-describe('nextSpeed', () => {
-  it('cycles through the speed list and wraps', () => {
-    expect(SPEEDS).toEqual([0.5, 0.75, 1, 1.25, 1.5, 2]);
-    expect(nextSpeed(1)).toBe(1.25);
-    expect(nextSpeed(2)).toBe(0.5);
-  });
-  it('snaps an unknown speed to the next larger one', () => {
-    expect(nextSpeed(1.1)).toBe(1.25);
-    expect(nextSpeed(9)).toBe(0.5);
-  });
-});
-
-describe('formatRate', () => {
-  it('shows one decimal at least', () => {
-    expect(formatRate(1)).toBe('1.0×');
-    expect(formatRate(0.75)).toBe('0.75×');
-    expect(formatRate(2)).toBe('2.0×');
-  });
-});
+import { clampTime, remainingLabel, resumeAt, skipTime } from './playback';
 
 describe('clampTime / skipTime', () => {
   it('keeps time inside [0, duration]', () => {

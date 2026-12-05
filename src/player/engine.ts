@@ -1,7 +1,7 @@
 // One <audio> element for the whole app, so playback survives screen changes
 // and the mini player can control it. Screens read state via usePlayer().
 import { useEffect, useState } from 'preact/hooks';
-import { SKIP_SECONDS, clampTime, nextSpeed, resumeAt, skipTime } from '../core/playback';
+import { SKIP_SECONDS, clampTime, resumeAt, skipTime } from '../core/playback';
 import { getEpisode, savePosition } from '../storage/db';
 
 export interface PlayerState {
@@ -10,19 +10,15 @@ export interface PlayerState {
   playing: boolean;
   time: number;
   duration: number;
-  rate: number;
   hasTranscript: boolean;
 }
 
 const LAST_KEY = 'pe.lastEpisode';
-const RATE_KEY = 'pe.rate';
 const SAVE_EVERY_MS = 5000;
 
 const audio = new Audio();
 audio.preload = 'auto';
-// Keep the voice natural when changing speed (default true; set for older WebKit too).
-(audio as HTMLAudioElement & { webkitPreservesPitch?: boolean }).webkitPreservesPitch = true;
-audio.preservesPitch = true;
+localStorage.removeItem('pe.rate'); // speed control was removed; drop the old setting
 
 let state: PlayerState = {
   id: null,
@@ -30,7 +26,6 @@ let state: PlayerState = {
   playing: false,
   time: 0,
   duration: 0,
-  rate: Number(localStorage.getItem(RATE_KEY)) || 1,
   hasTranscript: false,
 };
 const listeners = new Set<() => void>();
@@ -75,7 +70,6 @@ export function load(id: string): Promise<boolean> {
       hasTranscript: !!ep.transcript,
     });
     audio.src = objectUrl;
-    audio.playbackRate = state.rate;
     audio.load();
     localStorage.setItem(LAST_KEY, id);
     updateMediaSession();
@@ -112,7 +106,6 @@ function applyPendingSeek() {
 export function play() {
   if (!state.id) return;
   applyPendingSeek();
-  audio.playbackRate = state.rate;
   audio.play().catch(() => set({ playing: false }));
 }
 
@@ -140,17 +133,6 @@ export function skip(delta: number) {
   seek(skipTime(pendingSeek ?? audio.currentTime, delta, state.duration || audio.duration));
 }
 
-export function cycleRate() {
-  setRate(nextSpeed(state.rate));
-}
-
-export function setRate(rate: number) {
-  audio.playbackRate = rate;
-  localStorage.setItem(RATE_KEY, String(rate));
-  set({ rate });
-  updatePositionState();
-}
-
 // --- audio events ---
 audio.addEventListener('loadedmetadata', () => {
   if (Number.isFinite(audio.duration) && audio.duration > 0) set({ duration: audio.duration });
@@ -170,10 +152,6 @@ audio.addEventListener('timeupdate', () => {
 audio.addEventListener('ended', () => {
   set({ playing: false, time: audio.duration });
   savePositionNow();
-});
-audio.addEventListener('ratechange', () => {
-  // iOS may reset the rate when a new source loads; keep the chosen one.
-  if (Math.abs(audio.playbackRate - state.rate) > 1e-3 && audio.playbackRate === 1) audio.playbackRate = state.rate;
 });
 
 // Save when the app goes to the background or closes.
@@ -202,7 +180,7 @@ function updatePositionState() {
   const duration = audio.duration;
   if (!ms?.setPositionState || !Number.isFinite(duration) || duration <= 0) return;
   try {
-    ms.setPositionState({ duration, playbackRate: audio.playbackRate || 1, position: Math.min(audio.currentTime, duration) });
+    ms.setPositionState({ duration, playbackRate: 1, position: Math.min(audio.currentTime, duration) });
   } catch {
     /* ignore invalid state while loading */
   }

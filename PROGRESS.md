@@ -34,6 +34,7 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Q4: chỉ giao diện tối.
 - Q5: giữ Import (audio hơn 3 GB, không đóng gói vào app). Phase 3 thêm `--compress`, Phase 4 thêm hướng dẫn chép file sang iPhone.
 - Q6: phụ đề lưu cạnh MP3 trong thư mục audio, import cả hai, app ghép theo tên. Không đóng gói phụ đề, không tải từ cloud. Mới chạy Whisper cho Lesson 01 (Volume 1).
+- Q7: bỏ chỉnh tốc độ phát (luôn 1×).
 
 ## Nhật ký
 
@@ -126,3 +127,6 @@ Khi người dùng gõ **"Chạy Whisper cho <Volume/Lesson>"** (vd. "Chạy Whi
 ### 2026-12-05 · Sửa lỗi sau Phase 5: iPhone chỉ phát được khoảng 15 giây
 - Nguyên nhân: cứ 5 giây app lưu vị trí bằng cách ghi lại cả bản ghi tập (kể cả Blob MP3). Trên iOS việc này thay file Blob, nên audio đang phát từ object URL cũ bị dừng khi hết phần đã tải sẵn.
 - Sửa: DB lên v2, thêm store `positions` (id → giây). `savePosition` chỉ ghi vào đó; `getEpisode`/`listEpisodes` ghép vị trí từ store này (nếu chưa có thì dùng `position` cũ trong bản ghi); `deleteEpisode` xoá cả hai. Thêm test chống lỗi tái phát. 53 test đạt.
+
+### 2026-12-05 · Bỏ chỉnh tốc độ phát (Q7)
+- Người dùng không cần nghe nhanh/chậm. Đã bỏ nút tốc độ ở Trình phát (3 nút ±15 / ▶︎ căn giữa), bỏ "· 1.0×" ở thẻ "Đang nghe dở", bỏ `SPEEDS`/`nextSpeed`/`formatRate`, `cycleRate`/`setRate` và cài đặt `pe.rate`. 50 test đạt. Đã ghi Q7 vào PLAN.md mục 9.

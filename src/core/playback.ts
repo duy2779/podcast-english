@@ -1,16 +1,6 @@
 import { progressRatio } from './format';
 
-export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 export const SKIP_SECONDS = 15;
-
-/** Next speed in the list (wraps to the slowest). */
-export function nextSpeed(current: number): number {
-  return SPEEDS.find((s) => s > current + 1e-6) ?? SPEEDS[0];
-}
-
-export function formatRate(rate: number): string {
-  return `${Number.isInteger(rate) ? rate.toFixed(1) : String(rate)}×`;
-}
 
 export function clampTime(t: number, duration: number): number {
   if (!Number.isFinite(t) || t < 0) return 0;
