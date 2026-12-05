@@ -4,6 +4,7 @@ import type { Segment } from '../core/transcript';
 import { normalizeWord } from '../core/words';
 import { formatDuration } from '../core/format';
 import { loopRange } from '../core/repeat';
+import { pickEnglishVoice } from '../core/speech';
 import { getState, pause, play, playSentence } from '../player/engine';
 import type { SavedWord } from '../storage/db';
 import { findSaved, removeSaved, saveWord } from '../storage/savedWords';
@@ -45,6 +46,7 @@ export function DictSheet({
   useSwipeDown(sheet, scroller, onClose);
 
   useEffect(() => {
+    window.speechSynthesis?.getVoices(); // voices load lazily; ask early so the first tap has them
     pause();
     sheet.current?.focus();
     return () => {
@@ -66,16 +68,21 @@ export function DictSheet({
 
   const entry = result?.kind === 'ok' ? result.entry : null;
 
+  // English text-to-speech from the iPhone itself: works offline and for every word.
+  // Called directly in the tap handler (iOS only speaks inside a user gesture).
   const speak = () => {
-    const say = () => {
-      if (!('speechSynthesis' in window)) return;
-      const u = new SpeechSynthesisUtterance(entry?.word || word);
-      u.lang = 'en-US';
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    };
-    if (entry?.audio) new Audio(entry.audio).play().catch(say);
-    else say();
+    if (!('speechSynthesis' in window)) return;
+    const synth = window.speechSynthesis;
+    const u = new SpeechSynthesisUtterance(entry?.word || word);
+    u.lang = 'en-US';
+    u.rate = 0.9;
+    const voice = pickEnglishVoice(synth.getVoices());
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang;
+    }
+    if (synth.speaking || synth.pending) synth.cancel();
+    synth.speak(u);
   };
 
   const replay = () => {

@@ -194,6 +194,12 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - `src/core/playlist.ts`: `prevAction` + `RESTART_SECONDS` (3 test). `engine.load(id, { fromStart })`. `useAdjacent.ts`: `goToEpisode` nạp từ đầu. `TrackButtons.tsx`.
 - `npm test`: 96 test đạt; Playwright WebKit thêm 1 test (tổng 11, đều đạt; test "cuộn tay" lỗi 1 lần do máy đang bận chạy Whisper, chạy lại 3 lần đều đạt).
 
+### 2026-12-05 · Sửa nút 🔊 trong từ điển (không kêu trên iPhone)
+- Nguyên nhân có thể: app phát file audio của API trước; nếu file đó lỗi thì mới chuyển sang giọng đọc, nhưng lúc đó đã ra ngoài lần chạm nên iOS chặn. Từ đã tra khi offline cũng không có file audio.
+- Theo yêu cầu (chỉ cần nghe tiếng Anh): bỏ file audio của API, luôn dùng **giọng đọc tiếng Anh của iPhone** (chạy offline, từ nào cũng đọc được), gọi ngay trong lần chạm. `src/core/speech.ts` + test: `pickEnglishVoice` chọn giọng en-US → en-GB → tiếng Anh khác, ưu tiên giọng có sẵn trên máy. Đọc chậm hơn một chút (0,9).
+- `npm test`: 99 test đạt; Playwright WebKit 12 test đạt (thêm 1: bấm 🔊 khi offline thì đọc "dramatic" bằng giọng en-US).
+- Việc còn dở: thử trên iPhone. Nếu vẫn không nghe: tắt chế độ im lặng (công tắc bên hông), tăng âm lượng.
+
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 
 Khi người dùng gõ **"Chạy Whisper cho <Volume/Lesson>"** (vd. "Chạy Whisper cho Volume 1 Lesson 02–10"), làm như sau, không hỏi lại:
@@ -211,6 +217,7 @@ Khi người dùng gõ **"Chạy Whisper cho <Volume/Lesson>"** (vd. "Chạy Whi
 | Volume | Lesson đã có phụ đề | Ghi chú |
 |---|---|---|
 | 1 | 01 (2026-12-04) | 4 file, 38,6 phút audio, chạy 10 phút (nhanh 3,2–4,3x), JSON hợp lệ |
+| 1 | 02–10 (2026-12-05) | 38 file, chạy 107 phút (mỗi lesson 9–18 phút), 38/38 JSON hợp lệ |
 
 ### 2026-12-04 · Sửa nhỏ sau Phase 4
 - Chặn zoom trên iPhone (chạm 2 lần và dùng 2 ngón): viewport `maximum-scale=1, user-scalable=no`, CSS `touch-action: manipulation`, chặn sự kiện `gesture*` và `touchmove` nhiều ngón trong `main.tsx`. Ô nhập chữ ≥16px để iOS không tự zoom khi gõ. Cỡ chữ phụ đề sẽ chỉnh trong app (Phase 6b).

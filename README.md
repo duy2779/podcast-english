@@ -7,7 +7,7 @@ PWA học tiếng Anh qua podcast: phát MP3, phụ đề đồng bộ kiểu Sp
 - **Thư viện**: import cả thư mục MP3 kèm phụ đề (`.json` của Whisper, `.srt`, `.vtt`) từ app Files; app ghép theo tên file. Vuốt sang trái để xoá một tập. Nhớ vị trí nghe của từng tập.
 - **Trình phát**: phát/tạm dừng, tua, ±15 giây, tập trước/sau (luôn phát từ đầu; ⏮ lần đầu về đầu tập, lần hai sang tập trước), vẫn phát khi khoá màn hình (có nút trên màn hình khoá).
 - **Phụ đề**: tự cuộn, tô sáng dòng và từ đang đọc. Chạm dòng khác để tua tới đó; chạm một từ trong dòng đang phát để tra từ. Có lặp lại câu (🔁) và chỉnh cỡ chữ (Aa).
-- **Từ điển**: nghĩa tiếng Anh (dictionaryapi.dev, nhớ lại để dùng offline) và tiếng Việt (offline). Phát âm, câu gốc trong podcast, nghe lại câu, lưu từ. Vuốt xuống hoặc bấm Xong để đóng.
+- **Từ điển**: nghĩa tiếng Anh (dictionaryapi.dev, nhớ lại để dùng offline) và tiếng Việt (offline). Phát âm bằng giọng đọc tiếng Anh của iPhone (offline), câu gốc trong podcast, nghe lại câu, lưu từ. Vuốt xuống hoặc bấm Xong để đóng.
 - **Từ đã lưu**: tìm theo từ hoặc câu, ▶ nghe lại câu gốc, chạm để mở lại từ điển, Sửa → xoá.
 - **Cài đặt** (⚙︎ ở Thư viện): dung lượng đã dùng, số tập, số từ, bật "không tự xoá dữ liệu".
 

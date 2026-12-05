@@ -179,6 +179,37 @@ test('dictionary has English / Vietnamese tabs and always opens on English', asy
   await expect(sheet.getByText(/Chưa tải xong từ điển tiếng Việt/)).toBeVisible();
 });
 
+test('the speaker button reads the word with an English voice', async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: { text: string; lang: string }[] = [];
+    (window as any).__spoken = spoken;
+    const fake = {
+      speaking: false,
+      pending: false,
+      cancel() {},
+      getVoices: () => [
+        { lang: 'vi-VN', localService: true, default: true, name: 'Linh' },
+        { lang: 'en-US', localService: true, default: false, name: 'Samantha' },
+      ],
+      speak(u: SpeechSynthesisUtterance) {
+        spoken.push({ text: u.text, lang: u.lang });
+      },
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+    (window as any).SpeechSynthesisUtterance = class {
+      text: string; lang = ''; rate = 1; voice: unknown = null;
+      constructor(t: string) { this.text = t; }
+    };
+  });
+  await page.route('https://api.dictionaryapi.dev/**', (route) => route.abort('internetdisconnected')); // works offline too
+  await openLyrics(page);
+  await line(page, 0).click();
+  await page.getByRole('button', { name: 'Tạm dừng' }).click();
+  await line(page, 0).getByRole('button', { name: 'dramatic.' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Nghe phát âm' }).click();
+  expect(await page.evaluate(() => (window as any).__spoken)).toEqual([{ text: 'dramatic', lang: 'en-US' }]);
+});
+
 test('a word the dictionary does not know shows a clear message', async ({ page }) => {
   await page.route('https://api.dictionaryapi.dev/**', (route) =>
     route.fulfill({ status: 404, json: { title: 'No Definitions Found' } }),
