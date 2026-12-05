@@ -14,7 +14,7 @@
 | 4 | Import + Thư viện + lưu trữ | ✅ Đã duyệt |
 | 5 | Trình phát | ✅ Đã duyệt |
 | 6a | Phụ đề: hiển thị, highlight, tua | ✅ Đã duyệt |
-| 6b | Phụ đề: lặp câu, cỡ chữ (tự cuộn đã làm ở 6a) | ⏳ Chưa làm |
+| 6b | Phụ đề: lặp câu, cỡ chữ (tự cuộn đã làm ở 6a) | ✅ Đã duyệt |
 | 7 | Từ điển | ⏳ Chưa làm |
 | 7b | Nghĩa tiếng Việt | ⏳ Chưa làm |
 | 8 | Từ đã lưu | ⏳ Chưa làm |
@@ -120,6 +120,14 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Đã thử trên trình duyệt: dòng đang phát nằm ở 270/812 px khi đang phát, cuộn tay hiện nút, bấm nút quay lại đúng chỗ. Không lỗi console.
 - Phase 6b còn: lặp câu, cỡ chữ, test Playwright WebKit.
 - Phase 6a đã duyệt 2026-12-05. Việc tiếp theo: Phase 6b.
+
+### 2026-12-05 · Phase 6b (Phụ đề: lặp câu, cỡ chữ, test WebKit)
+- `src/core/repeat.ts` + test: `loopRange` (vùng lặp một dòng, thêm 0,1 giây trước và 0,2 giây sau), `loopRestart`, `outsideLoop` (tua ra ngoài thì huỷ lặp), cỡ chữ `FONT` 20–34 bước 2 (mặc định 26), `stepFontSize`, `parseFontSize`. `npm test`: 60 test đạt; `tsc` và build đạt.
+- `src/player/engine.ts`: state thêm `loop`, hàm `setLoop()`. Kiểm tra 20 lần/giây khi đang lặp (vì `timeupdate` chỉ khoảng 4 lần/giây), cả trong `timeupdate` và `ended` (dòng cuối file). Lặp chạy cả khi khoá màn hình hay rời màn Phụ đề. Tua ±15 giây ra khỏi dòng thì tự tắt lặp; đổi tập cũng tắt.
+- `src/screens/Lyrics.tsx` theo mẫu: nút lặp câu bên phải thanh điều khiển (bật thì nền màu nhấn, `aria-pressed`); đang lặp mà chạm dòng khác thì lặp dòng đó. Nút "Aa" góc trên mở bảng A− / số cỡ / A+, nhớ trong `localStorage` (`pe.lyricSize`), áp dụng qua biến CSS `--lyric-size`. Thẻ xem trước ở Trình phát giữ cỡ 19px.
+- Test Playwright WebKit: `playwright.config.ts`, `e2e/lyrics.spec.ts` (4 test: chạm dòng → phát và highlight; lặp câu giữ nguyên dòng, tắt thì sang dòng sau; cỡ chữ đổi và nhớ sau khi tải lại; cuộn tay hiện nút "Về đoạn đang phát"). Lệnh `npm run e2e`. Hai điều phát hiện: (1) WebKit của Playwright trên Windows không phát được audio (lỗi NotSupported với mọi định dạng), nên `e2e/fake-audio.ts` thay audio bằng đồng hồ chạy theo thời gian thật; (2) context thường của Playwright WebKit là chế độ riêng tư, không lưu được Blob vào IndexedDB, nên test dùng profile lưu trên ổ đĩa (`launchPersistentContext`).
+- Việc còn dở: kiểm tra trên iPhone thật (lặp câu nghe có bị hụt đầu/cuối từ không, lặp khi khoá màn hình).
+- Phase 6b đã duyệt và commit 2026-12-05. Việc tiếp theo: Phase 7 (trước đó cần chốt cách chạm từ mở từ điển, Q8).
 
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 

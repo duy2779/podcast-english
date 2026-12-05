@@ -9,7 +9,8 @@
     "preview": "vite preview --host",
     "test": "vitest run",
     "icons": "node scripts/gen-icons.mjs",
-    "check-transcript": "node scripts/check-transcript.mjs"
+    "check-transcript": "node scripts/check-transcript.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -20,6 +21,7 @@
     "rollup": "4.69.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@preact/preset-vite": "^2.10.6",
     "fake-indexeddb": "^6.2.8",
     "typescript": "^5.9.3",

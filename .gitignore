@@ -9,3 +9,7 @@ dist
 audio/
 iphone/
 __pycache__/
+
+# playwright
+test-results/
+playwright-report/

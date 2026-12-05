@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { SKIP_SECONDS, clampTime, resumeAt, skipTime } from '../core/playback';
 import { getEpisode, savePosition } from '../storage/db';
 import type { Transcript } from '../core/transcript';
+import { type LoopRange, loopRestart, outsideLoop } from '../core/repeat';
 
 export interface PlayerState {
   id: string | null;
@@ -12,6 +13,8 @@ export interface PlayerState {
   time: number;
   duration: number;
   transcript: Transcript | null;
+  /** Line being repeated (A-B loop), or null. */
+  loop: LoopRange | null;
 }
 
 const LAST_KEY = 'pe.lastEpisode';
@@ -28,6 +31,7 @@ let state: PlayerState = {
   time: 0,
   duration: 0,
   transcript: null,
+  loop: null,
 };
 const listeners = new Set<() => void>();
 let objectUrl: string | null = null;
@@ -69,6 +73,7 @@ export function load(id: string): Promise<boolean> {
       time: pendingSeek,
       duration: ep.duration,
       transcript: ep.transcript,
+      loop: null,
     });
     audio.src = objectUrl;
     audio.load();
@@ -101,7 +106,8 @@ export function unloadIfCurrent(id: string) {
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl = null;
   localStorage.removeItem(LAST_KEY);
-  set({ id: null, title: '', playing: false, time: 0, duration: 0, transcript: null });
+  set({ id: null, title: '', playing: false, time: 0, duration: 0, transcript: null, loop: null });
+  stopLoopTimer();
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
 }
 
@@ -133,6 +139,7 @@ export function toggle() {
 
 export function seek(t: number) {
   const target = clampTime(t, state.duration || audio.duration);
+  if (state.loop && outsideLoop(state.loop, target)) setLoop(null);
   if (pendingSeek !== null && audio.readyState < HTMLMediaElement.HAVE_METADATA) pendingSeek = target;
   else {
     pendingSeek = null;
@@ -146,23 +153,70 @@ export function skip(delta: number) {
   seek(skipTime(pendingSeek ?? audio.currentTime, delta, state.duration || audio.duration));
 }
 
+// --- repeat one line (A-B loop) ---
+let loopTimer = 0;
+
+function checkLoop() {
+  if (!state.loop || pendingSeek !== null) return;
+  const back = loopRestart(state.loop, audio.currentTime);
+  if (back !== null) audio.currentTime = back;
+}
+
+function stopLoopTimer() {
+  clearInterval(loopTimer);
+  loopTimer = 0;
+}
+
+// timeupdate fires only ~4×/s, which would let the next line start; poll faster while looping.
+function syncLoopTimer() {
+  if (state.loop && !audio.paused) {
+    if (!loopTimer) loopTimer = window.setInterval(checkLoop, 50);
+  } else stopLoopTimer();
+}
+
+/** Repeats a range (one line) until cleared. Jumps into it when playback is outside. */
+export function setLoop(range: LoopRange | null) {
+  set({ loop: range });
+  const now = pendingSeek ?? audio.currentTime;
+  if (range && (now < range.start || now >= range.end)) {
+    if (pendingSeek !== null && audio.readyState < HTMLMediaElement.HAVE_METADATA) pendingSeek = range.start;
+    else {
+      pendingSeek = null;
+      audio.currentTime = range.start;
+    }
+    set({ time: range.start });
+  }
+  syncLoopTimer();
+}
+
 // --- audio events ---
 audio.addEventListener('loadedmetadata', () => {
   if (Number.isFinite(audio.duration) && audio.duration > 0) set({ duration: audio.duration });
   applyPendingSeek();
   updatePositionState();
 });
-audio.addEventListener('play', () => set({ playing: true }));
+audio.addEventListener('play', () => {
+  set({ playing: true });
+  syncLoopTimer();
+});
 audio.addEventListener('pause', () => {
   set({ playing: false, time: audio.currentTime });
+  syncLoopTimer();
   savePositionNow();
 });
 audio.addEventListener('timeupdate', () => {
   if (pendingSeek !== null) return;
+  checkLoop();
   set({ time: audio.currentTime });
   if (!audio.paused && Date.now() - lastSaved >= SAVE_EVERY_MS) savePositionNow();
 });
 audio.addEventListener('ended', () => {
+  if (state.loop) {
+    // The last line of the file: its loop end can be past the end of the audio.
+    audio.currentTime = state.loop.start;
+    audio.play().catch(() => set({ playing: false }));
+    return;
+  }
   set({ playing: false, time: audio.duration });
   savePositionNow();
 });

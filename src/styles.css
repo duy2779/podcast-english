@@ -221,7 +221,7 @@ input, textarea, select { font-size: 16px; }
 }
 .line { display: block; width: 100%; text-align: left; padding: 4px 0; border-radius: 12px; }
 .line:active { background: rgba(255, 255, 255, 0.06); }
-.line-text { display: block; margin: 0; font-size: 26px; font-weight: 700; line-height: 1.3; color: #fff; }
+.line-text { display: block; margin: 0; font-size: var(--lyric-size, 26px); font-weight: 700; line-height: 1.3; color: #fff; }
 .line-text.past { color: rgba(255, 255, 255, 0.55); }
 .line-text.future { color: rgba(255, 255, 255, 0.6); }
 .line-text.current { font-weight: 800; }
@@ -252,3 +252,23 @@ input, textarea, select { font-size: 16px; }
   background: #fff; color: var(--card-blue); font-size: 14px; font-weight: 700;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 }
+/* Phase 6b: font size + repeat line */
+.size-btn { font-size: 17px; font-weight: 700; }
+.size-panel {
+  position: sticky; top: calc(var(--safe-top) + 62px); z-index: 4; margin: 0 14px 4px auto; width: max-content;
+  display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 22px; background: #fff; color: var(--card-blue);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.size-panel button { min-width: 52px; height: 40px; border-radius: 20px; font-size: 15px; font-weight: 700; }
+.size-panel button:active { background: rgba(23, 50, 74, 0.1); }
+.size-panel button:disabled { opacity: 0.35; }
+.size-value { min-width: 28px; text-align: center; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dock-controls { justify-content: space-between; gap: 0; }
+.dock-spacer { width: 52px; }
+.repeat-btn {
+  width: 52px; height: 44px; border-radius: 22px; background: rgba(255, 255, 255, 0.14);
+  display: flex; align-items: center; justify-content: center;
+}
+.repeat-btn.on { background: var(--accent); color: var(--bg); }
+.repeat-btn:disabled { opacity: 0.35; }
+.repeat-btn:active { transform: scale(0.94); }

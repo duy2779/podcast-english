@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { href, routeParam } from '../core/router';
 import { episodeBadge, formatDuration } from '../core/format';
 import { SKIP_SECONDS } from '../core/playback';
-import { load, play, seek, skip, toggle, usePlayer } from '../player/engine';
+import { load, play, seek, setLoop, skip, toggle, usePlayer } from '../player/engine';
+import { FONT, loopRange, parseFontSize, stepFontSize } from '../core/repeat';
 import { usePosition } from '../player/usePosition';
 import { LineText, lineState } from './TranscriptLine';
 import { PauseIcon, PlayIcon } from './ui';
+
+const SIZE_KEY = 'pe.lyricSize';
 
 export function Lyrics() {
   const p = usePlayer();
@@ -15,6 +18,14 @@ export function Lyrics() {
   const pos = usePosition(segs);
   const list = useRef<HTMLOListElement>(null);
   const [follow, setFollow] = useState(true);
+  const [size, setSize] = useState(() => parseFontSize(localStorage.getItem(SIZE_KEY)));
+  const [sizeOpen, setSizeOpen] = useState(false);
+
+  const changeSize = (dir: 1 | -1) => {
+    const next = stepFontSize(size, dir);
+    setSize(next);
+    localStorage.setItem(SIZE_KEY, String(next));
+  };
 
   useEffect(() => {
     if (wanted) load(wanted).then((ok) => setMissing(!ok));
@@ -42,8 +53,18 @@ export function Lyrics() {
     };
   }, []);
 
-  const jump = (t: number) => {
-    seek(t);
+  const jump = (i: number) => {
+    // While repeating, tapping another line repeats that line instead.
+    if (p.loop && segs) setLoop(loopRange(segs[i]));
+    else seek(segs![i].start);
+    setFollow(true);
+    if (!p.playing) play();
+  };
+
+  const toggleRepeat = () => {
+    if (p.loop) return setLoop(null);
+    if (!segs?.length) return;
+    setLoop(loopRange(segs[Math.max(0, pos.segment)]));
     setFollow(true);
     if (!p.playing) play();
   };
@@ -62,8 +83,27 @@ export function Lyrics() {
           <h1>{ready ? p.title : 'Phụ đề'}</h1>
           {ready && <div>Tập {episodeBadge(p.title)}</div>}
         </div>
-        <span class="icon-btn" aria-hidden="true" />
+        <button
+          class="icon-btn size-btn"
+          onClick={() => setSizeOpen(!sizeOpen)}
+          aria-label="Cỡ chữ"
+          aria-expanded={sizeOpen}
+        >
+          Aa
+        </button>
       </div>
+
+      {sizeOpen && (
+        <div class="size-panel" role="group" aria-label="Cỡ chữ phụ đề">
+          <button onClick={() => changeSize(-1)} disabled={size <= FONT.min} aria-label="Chữ nhỏ hơn">
+            <span style={{ fontSize: '15px' }}>A</span>−
+          </button>
+          <span class="size-value" aria-live="polite">{size}</span>
+          <button onClick={() => changeSize(1)} disabled={size >= FONT.max} aria-label="Chữ to hơn">
+            <span style={{ fontSize: '21px' }}>A</span>+
+          </button>
+        </div>
+      )}
 
       {missing && <p class="lyrics-empty">Không tìm thấy tập này.</p>}
       {ready && !segs?.length && (
@@ -71,12 +111,12 @@ export function Lyrics() {
       )}
 
       {ready && !!segs?.length && (
-        <ol class="lines" ref={list}>
+        <ol class="lines" ref={list} style={{ '--lyric-size': `${size}px` }}>
           {segs.map((seg, i) => {
             const state = lineState(i, pos.segment);
             return (
               <li key={i}>
-                <button class="line" onClick={() => jump(seg.start)} aria-current={state === 'current' ? 'true' : undefined}>
+                <button class="line" onClick={() => jump(i)} aria-current={state === 'current' ? 'true' : undefined}>
                   <LineText seg={seg} state={state} word={state === 'current' ? pos.word : -1} />
                 </button>
               </li>
@@ -99,7 +139,8 @@ export function Lyrics() {
             <span>{formatDuration(p.time)}</span>
             <span>-{formatDuration(Math.max(0, p.duration - p.time))}</span>
           </div>
-          <div class="controls">
+          <div class="controls dock-controls">
+            <span class="dock-spacer" aria-hidden="true" />
             <button class="skip" onClick={() => skip(-SKIP_SECONDS)} aria-label="Lùi 15 giây">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /></svg>
               <span>15</span>
@@ -110,6 +151,15 @@ export function Lyrics() {
             <button class="skip" onClick={() => skip(SKIP_SECONDS)} aria-label="Tới 15 giây">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7" /><path d="M20 4v4h-4" /></svg>
               <span>15</span>
+            </button>
+            <button
+              class={`repeat-btn${p.loop ? ' on' : ''}`}
+              onClick={toggleRepeat}
+              disabled={!segs?.length}
+              aria-label="Lặp lại câu hiện tại"
+              aria-pressed={!!p.loop}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3" /><path d="M4 11V9a4 4 0 0 1 4-4h12" /><path d="M7 22l-3-3 3-3" /><path d="M20 13v2a4 4 0 0 1-4 4H4" /></svg>
             </button>
           </div>
         </div>
