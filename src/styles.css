@@ -204,3 +204,50 @@ input, textarea, select { font-size: 16px; }
   position: absolute; right: 18px; top: 57px; width: 48px; height: 48px; border-radius: 24px;
   background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center;
 }
+
+/* Lyrics (Phase 6a) */
+.screen.lyrics { padding: 0; }
+.lyrics-top {
+  position: sticky; top: 0; z-index: 4; background: var(--card-blue);
+  display: flex; align-items: center; gap: 8px; padding: calc(var(--safe-top) + 6px) 14px 6px;
+}
+.lyrics-heading { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.lyrics-heading h1 { margin: 0; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lyrics-heading div { font-size: 12px; color: var(--text-blue); }
+.lyrics-empty { margin: 24px; color: var(--text-blue); font-size: 16px; line-height: 1.5; }
+.lines {
+  list-style: none; margin: 0; padding: 10px 24px calc(var(--safe-bottom) + 200px);
+  display: flex; flex-direction: column; gap: 22px;
+}
+.line { display: flex; flex-direction: column; gap: 4px; }
+.stamp {
+  align-self: flex-start; min-height: 32px; padding: 4px 12px 4px 0;
+  font-size: 12px; font-weight: 600; color: var(--text-blue); font-variant-numeric: tabular-nums;
+}
+.stamp.now { color: var(--accent); }
+.line-text { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.3; color: #fff; }
+.line-text.past { color: rgba(255, 255, 255, 0.55); }
+.line-text.future { color: rgba(255, 255, 255, 0.6); }
+.line-text.current { font-weight: 800; }
+.line-text .w { color: rgba(255, 255, 255, 0.6); border-radius: 8px; transition: background-color 0.08s; }
+.line-text .w.said { color: #fff; }
+.line-text .w.now { color: var(--bg); background: var(--accent); padding: 0 5px; margin: 0 -5px; }
+.lyrics-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: 40px 20px calc(var(--safe-bottom) + 20px);
+  background: linear-gradient(180deg, rgba(23, 50, 74, 0) 0%, var(--card-blue) 34%);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.dock-bar { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); }
+.dock-bar > span { display: block; height: 3px; border-radius: 2px; background: #fff; }
+.lyrics-dock .seek-times { color: var(--text-blue); }
+.lyrics-dock .controls { margin-top: 8px; }
+.play-mid {
+  width: 64px; height: 64px; border-radius: 32px; background: #fff; color: var(--card-blue);
+  display: flex; align-items: center; justify-content: center;
+}
+.play-mid:active { transform: scale(0.94); }
+/* Preview card on the player */
+.preview-lines { display: flex; flex-direction: column; gap: 8px; }
+.preview-lines .line-text { font-size: 19px; }
+.preview-lines .line-text .w.now { border-radius: 6px; padding: 0 4px; margin: 0 -4px; }

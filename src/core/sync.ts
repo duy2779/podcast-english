@@ -30,3 +30,11 @@ export function locate(segments: readonly Segment[], t: number): { segment: numb
   const word = segment < 0 ? -1 : findWordIndex(segments[segment].words, t);
   return { segment, word };
 }
+
+/** Indices of up to 3 lines around `current` (before, current, after) for the player's preview card. */
+export function previewWindow(count: number, current: number): number[] {
+  if (count <= 0) return [];
+  const size = Math.min(3, count);
+  const first = Math.max(0, Math.min(current - 1, count - size));
+  return Array.from({ length: size }, (_, i) => first + i);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findSegmentIndex, findWordIndex, locate } from './sync';
+import { findSegmentIndex, findWordIndex, locate, previewWindow } from './sync';
 import type { Segment } from './transcript';
 
 const seg = (start: number, end: number, words: [string, number, number][]): Segment => ({
@@ -51,5 +51,18 @@ describe('locate', () => {
   it('returns line and word indexes together', () => {
     expect(locate(segments, 4.6)).toEqual({ segment: 1, word: 1 });
     expect(locate(segments, 0)).toEqual({ segment: -1, word: -1 });
+  });
+});
+
+describe('previewWindow', () => {
+  it('returns the line before, the current line and the line after', () => {
+    expect(previewWindow(10, 4)).toEqual([3, 4, 5]);
+  });
+  it('clamps at the edges and before the first line', () => {
+    expect(previewWindow(10, 0)).toEqual([0, 1, 2]);
+    expect(previewWindow(10, -1)).toEqual([0, 1, 2]);
+    expect(previewWindow(10, 9)).toEqual([7, 8, 9]);
+    expect(previewWindow(2, 1)).toEqual([0, 1]);
+    expect(previewWindow(0, -1)).toEqual([]);
   });
 });

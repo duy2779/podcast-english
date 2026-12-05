@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { SKIP_SECONDS, clampTime, resumeAt, skipTime } from '../core/playback';
 import { getEpisode, savePosition } from '../storage/db';
+import type { Transcript } from '../core/transcript';
 
 export interface PlayerState {
   id: string | null;
@@ -10,7 +11,7 @@ export interface PlayerState {
   playing: boolean;
   time: number;
   duration: number;
-  hasTranscript: boolean;
+  transcript: Transcript | null;
 }
 
 const LAST_KEY = 'pe.lastEpisode';
@@ -26,7 +27,7 @@ let state: PlayerState = {
   playing: false,
   time: 0,
   duration: 0,
-  hasTranscript: false,
+  transcript: null,
 };
 const listeners = new Set<() => void>();
 let objectUrl: string | null = null;
@@ -67,7 +68,7 @@ export function load(id: string): Promise<boolean> {
       playing: false,
       time: pendingSeek,
       duration: ep.duration,
-      hasTranscript: !!ep.transcript,
+      transcript: ep.transcript,
     });
     audio.src = objectUrl;
     audio.load();
@@ -76,6 +77,13 @@ export function load(id: string): Promise<boolean> {
     return true;
   })();
   return loading;
+}
+
+/** Picks up a transcript imported for the episode that is already loaded. */
+export async function refreshCurrent(): Promise<void> {
+  if (!state.id) return;
+  const ep = await getEpisode(state.id);
+  if (ep && ep.id === state.id) set({ title: ep.title, transcript: ep.transcript });
 }
 
 /** Reopens the last episode (paused) after the app starts. */
@@ -93,7 +101,7 @@ export function unloadIfCurrent(id: string) {
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl = null;
   localStorage.removeItem(LAST_KEY);
-  set({ id: null, title: '', playing: false, time: 0, duration: 0, hasTranscript: false });
+  set({ id: null, title: '', playing: false, time: 0, duration: 0, transcript: null });
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
 }
 
@@ -101,6 +109,11 @@ function applyPendingSeek() {
   if (pendingSeek === null || audio.readyState < HTMLMediaElement.HAVE_METADATA) return;
   audio.currentTime = pendingSeek;
   pendingSeek = null;
+}
+
+/** Exact playback time, for per-frame highlighting (state.time only updates ~4×/s). */
+export function currentTime(): number {
+  return pendingSeek ?? audio.currentTime;
 }
 
 export function play() {

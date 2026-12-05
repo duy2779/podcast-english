@@ -3,6 +3,9 @@ import { href, routeParam } from '../core/router';
 import { episodeBadge, formatDuration } from '../core/format';
 import { SKIP_SECONDS } from '../core/playback';
 import { load, seek, skip, toggle, usePlayer } from '../player/engine';
+import { previewWindow } from '../core/sync';
+import { usePosition } from '../player/usePosition';
+import { LineText, lineState } from './TranscriptLine';
 import { PauseIcon, PlayIcon, Placeholder } from './ui';
 
 export function Player() {
@@ -21,6 +24,8 @@ export function Player() {
   const dur = p.duration;
   const pct = dur > 0 ? Math.min(100, (time / dur) * 100) : 0;
   const badge = episodeBadge(p.title);
+  const segs = p.transcript?.segments;
+  const pos = usePosition(segs);
 
   return (
     <main class="screen player">
@@ -87,9 +92,16 @@ export function Player() {
               <span>Phụ đề</span>
               <span class="chip">Mở toàn màn hình</span>
             </div>
-            <div class="lyrics-card-body">
-              {p.hasTranscript ? 'Phụ đề chạy theo audio sẽ có ở bản sau.' : 'Tập này chưa có phụ đề.'}
-            </div>
+            {segs?.length ? (
+              <div class="preview-lines">
+                {previewWindow(segs.length, pos.segment).map((i) => {
+                  const state = lineState(i, pos.segment);
+                  return <LineText key={i} seg={segs[i]} state={state} word={state === 'current' ? pos.word : -1} />;
+                })}
+              </div>
+            ) : (
+              <div class="lyrics-card-body">Tập này chưa có phụ đề.</div>
+            )}
           </a>
         </>
       )}

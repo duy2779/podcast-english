@@ -1,14 +1,100 @@
-import { BackButton, Placeholder } from './ui';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { href, routeParam } from '../core/router';
+import { episodeBadge, formatDuration } from '../core/format';
+import { SKIP_SECONDS } from '../core/playback';
+import { load, play, seek, skip, toggle, usePlayer } from '../player/engine';
+import { usePosition } from '../player/usePosition';
+import { LineText, lineState } from './TranscriptLine';
+import { PauseIcon, PlayIcon } from './ui';
 
 export function Lyrics() {
+  const p = usePlayer();
+  const wanted = routeParam(location.hash, 'id');
+  const [missing, setMissing] = useState(false);
+  const segs = p.transcript?.segments;
+  const pos = usePosition(segs);
+  const list = useRef<HTMLOListElement>(null);
+  const scrolled = useRef(false);
+
+  useEffect(() => {
+    if (wanted) load(wanted).then((ok) => setMissing(!ok));
+  }, [wanted]);
+
+  // Show the current line when the screen opens (continuous auto-scroll comes in Phase 6b).
+  useEffect(() => {
+    if (scrolled.current || pos.segment < 0 || !list.current) return;
+    scrolled.current = true;
+    list.current.children[pos.segment]?.scrollIntoView({ block: 'center' });
+  }, [pos.segment]);
+
+  const jump = (t: number) => {
+    seek(t);
+    if (!p.playing) play();
+  };
+
+  const ready = !missing && !!p.id && (!wanted || p.id === wanted);
+  const playerHref = `${href('player')}?id=${encodeURIComponent(p.id ?? wanted ?? '')}`;
+  const pct = p.duration > 0 ? Math.min(100, (p.time / p.duration) * 100) : 0;
+
   return (
     <main class="screen lyrics">
-      <div class="topbar">
-        <BackButton />
-        <h1 class="title small">Phụ đề</h1>
+      <div class="lyrics-top">
+        <a class="icon-btn" href={playerHref} aria-label="Đóng phụ đề">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
+        </a>
+        <div class="lyrics-heading">
+          <h1>{ready ? p.title : 'Phụ đề'}</h1>
+          {ready && <div>Tập {episodeBadge(p.title)}</div>}
+        </div>
         <span class="icon-btn" aria-hidden="true" />
       </div>
-      <Placeholder>Phụ đề đồng bộ, tô sáng dòng và từ (Phase 6).</Placeholder>
+
+      {missing && <p class="lyrics-empty">Không tìm thấy tập này.</p>}
+      {ready && !segs?.length && (
+        <p class="lyrics-empty">Tập này chưa có phụ đề. Ở Thư viện, import file .json (hoặc .srt, .vtt) cùng tên với file MP3.</p>
+      )}
+
+      {ready && !!segs?.length && (
+        <ol class="lines" ref={list}>
+          {segs.map((seg, i) => {
+            const state = lineState(i, pos.segment);
+            return (
+              <li key={i} class="line">
+                <button class={`stamp${state === 'current' ? ' now' : ''}`} onClick={() => jump(seg.start)} aria-label={`Nghe từ ${formatDuration(seg.start)}`}>
+                  {formatDuration(seg.start)}
+                  {state === 'current' && ' · đang phát'}
+                </button>
+                <LineText seg={seg} state={state} word={state === 'current' ? pos.word : -1} />
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {ready && (
+        <div class="lyrics-dock">
+          <div class="dock-bar" aria-hidden="true">
+            <span style={{ width: `${pct}%` }} />
+          </div>
+          <div class="seek-times">
+            <span>{formatDuration(p.time)}</span>
+            <span>-{formatDuration(Math.max(0, p.duration - p.time))}</span>
+          </div>
+          <div class="controls">
+            <button class="skip" onClick={() => skip(-SKIP_SECONDS)} aria-label="Lùi 15 giây">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /></svg>
+              <span>15</span>
+            </button>
+            <button class="play-mid" onClick={toggle} aria-label={p.playing ? 'Tạm dừng' : 'Phát'}>
+              {p.playing ? <PauseIcon size={26} /> : <PlayIcon size={26} />}
+            </button>
+            <button class="skip" onClick={() => skip(SKIP_SECONDS)} aria-label="Tới 15 giây">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7" /><path d="M20 4v4h-4" /></svg>
+              <span>15</span>
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -4,7 +4,7 @@ import { episodeBadge, formatDuration, progressLabel, progressRatio } from '../c
 import { countSavedWords, deleteEpisode, listEpisodes, requestPersistentStorage, type Episode } from '../storage/db';
 import { importFiles, type ImportReport } from '../storage/library';
 import { remainingLabel } from '../core/playback';
-import { savePositionNow, toggle, unloadIfCurrent, usePlayer } from '../player/engine';
+import { refreshCurrent, savePositionNow, toggle, unloadIfCurrent, usePlayer } from '../player/engine';
 import { Chevron, PauseIcon, PlayIcon } from './ui';
 
 export function Library() {
@@ -33,6 +33,7 @@ export function Library() {
     setBusy(true);
     try {
       setReport(await importFiles(files));
+      await refreshCurrent();
       requestPersistentStorage();
     } catch (err) {
       setReport({ added: 0, updated: 0, ignored: [], errors: [`Lỗi khi lưu: ${(err as Error).message}`] });

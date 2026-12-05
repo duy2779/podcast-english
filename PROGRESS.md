@@ -13,7 +13,7 @@
 | 3 | Script Whisper | ✅ Đã duyệt |
 | 4 | Import + Thư viện + lưu trữ | ✅ Đã duyệt |
 | 5 | Trình phát | ✅ Đã duyệt |
-| 6a | Phụ đề: hiển thị, highlight, tua | ⏳ Chưa làm |
+| 6a | Phụ đề: hiển thị, highlight, tua | 👀 Chờ duyệt |
 | 6b | Phụ đề: tự cuộn, lặp câu, cỡ chữ | ⏳ Chưa làm |
 | 7 | Từ điển | ⏳ Chưa làm |
 | 7b | Nghĩa tiếng Việt | ⏳ Chưa làm |
@@ -102,6 +102,16 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - `src/screens/MiniPlayer.tsx`: trình phát thu nhỏ ở đáy các màn hình (trừ Trình phát và Phụ đề), có thanh tiến độ mảnh. Thư viện có thẻ "Đang nghe dở" (còn bao nhiêu phút, tốc độ, nút phát). Xoá tập đang phát thì trình phát được dọn.
 - Đã thử trên trình duyệt (khung iPhone): mở tập nghe tiếp đúng vị trí đã lưu, phát, tua +15, đổi tốc độ, thu nhỏ, tạm dừng ở trình phát thu nhỏ, tải lại trang vẫn đúng vị trí và tốc độ. Không lỗi console. Màn hình khóa chỉ kiểm tra được trên iPhone thật.
 - Việc còn dở: không. Đã duyệt, commit và push 2026-12-05. Việc tiếp theo: Phase 6a.
+
+### 2026-12-05 · Phase 6a (Phụ đề: hiển thị, highlight, tua)
+- `src/core/sync.ts`: thêm `previewWindow` (3 dòng quanh dòng đang phát) + test. 52 test đạt, `tsc` và build đạt.
+- `src/player/engine.ts`: state giữ `transcript` (thay `hasTranscript`), thêm `currentTime()` (thời gian chính xác cho từng khung hình) và `refreshCurrent()` (Thư viện gọi sau khi import, để tập đang mở nhận phụ đề mới mà không cần mở lại app).
+- `src/player/usePosition.ts`: tìm dòng và từ đang đọc theo `requestAnimationFrame` khi đang phát (chỉ re-render khi dòng/từ đổi).
+- `src/screens/TranscriptLine.tsx`: `LineText` (memo): dòng đã qua mờ 55%, dòng sắp tới 60%; dòng đang phát đậm, từ đã đọc trắng, từ đang đọc nền màu nhấn, từ chưa đọc mờ.
+- `src/screens/Lyrics.tsx` theo mẫu: nền xanh, thanh tiêu đề dính trên cùng (nút ⌄ về Trình phát, tên tập, số tập), mốc thời gian trên mỗi dòng (chạm thì tua tới dòng đó và phát, theo Q1; dòng đang phát ghi "· đang phát"), thanh dưới cùng có tiến độ, thời gian, ±15 giây, play/pause. Khi mở màn hình thì cuộn tới dòng đang phát một lần. Chưa có: tự cuộn liên tục, nút "Về đoạn đang phát", lặp câu, cỡ chữ (Phase 6b); chạm từ mở từ điển (Phase 7).
+- Trình phát: thẻ Phụ đề hiện 3 dòng quanh vị trí đang phát, có highlight từ; chạm để mở toàn màn hình.
+- Đã thử trên trình duyệt (khung iPhone) với phụ đề thật Lesson 01 (101a): highlight dòng và từ chạy theo audio, chạm mốc 0:51 tua đúng, thẻ xem trước đúng. Không lỗi console.
+- Việc còn dở: test Playwright WebKit dời sang Phase 6b (khi có tự cuộn, để test cả luồng một lần).
 
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 
