@@ -41,6 +41,8 @@ export function DictSheet({
   const [gone, setGone] = useState(false);
   const wasPlaying = useRef(getState().playing);
   const sheet = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  useSwipeDown(sheet, scroller, onClose);
 
   useEffect(() => {
     pause();
@@ -108,6 +110,7 @@ export function DictSheet({
     <div class="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-word" tabIndex={-1} ref={sheet}>
         <div class="sheet-grip" aria-hidden="true" />
+        <div class="sheet-scroll" ref={scroller}>
 
         <div class="sheet-head">
           <div class="sheet-title">
@@ -201,6 +204,8 @@ export function DictSheet({
         </div>
         )}
 
+        </div>
+
         <div class="sheet-foot">
           <div class="sheet-hint">
             Offline? Nhấn giữ một từ → <b>Tra cứu</b>
@@ -212,6 +217,62 @@ export function DictSheet({
       </div>
     </div>
   );
+}
+
+/** Drag the sheet down to close it (from the grip, or anywhere while the content is at its top). */
+function useSwipeDown(
+  sheet: { current: HTMLDivElement | null },
+  scroller: { current: HTMLDivElement | null },
+  onClose: () => void,
+) {
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const el = sheet.current;
+    if (!el) return;
+    let startY: number | null = null;
+    let dy = 0;
+    const onStart = (e: TouchEvent) => {
+      const atTop = (scroller.current?.scrollTop ?? 0) <= 0;
+      startY = atTop && e.touches.length === 1 ? e.touches[0].clientY : null;
+      dy = 0;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (startY === null) return;
+      dy = e.touches[0].clientY - startY;
+      if (dy <= 0) {
+        // scrolling the content up: let it scroll, stop tracking
+        if (dy < -8) startY = null;
+        el.style.transform = '';
+        return;
+      }
+      e.preventDefault();
+      el.style.transition = 'none';
+      el.style.transform = `translateY(${dy}px)`;
+    };
+    const onEnd = () => {
+      if (startY === null) return;
+      startY = null;
+      el.style.transition = 'transform 0.2s ease-out';
+      if (dy > Math.min(120, el.offsetHeight / 4)) {
+        el.style.transform = 'translateY(100%)';
+        setTimeout(() => close.current(), 180);
+      } else el.style.transform = '';
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onEnd);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onEnd);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
 }
 
 function ViPanel({ word, vi }: { word: string; vi: ViLookup | null }) {

@@ -102,6 +102,21 @@ export async function countSavedWords(): Promise<number> {
   return (await db()).count('savedWords');
 }
 
+export interface StorageSummary {
+  episodes: number;
+  /** Total size of the imported audio files, in bytes. */
+  audioBytes: number;
+  savedWords: number;
+  /** Words looked up online and kept for offline use. */
+  dictionary: number;
+}
+
+export async function storageSummary(): Promise<StorageSummary> {
+  const d = await db();
+  const [eps, savedWords, dictionary] = await Promise.all([d.getAll('episodes'), d.count('savedWords'), d.count('dictionary')]);
+  return { episodes: eps.length, audioBytes: eps.reduce((sum, e) => sum + (e.audio?.size ?? 0), 0), savedWords, dictionary };
+}
+
 /** Asks the browser not to evict our data. Returns true when storage is persistent. */
 export async function requestPersistentStorage(): Promise<boolean> {
   if (!navigator.storage?.persist) return false;

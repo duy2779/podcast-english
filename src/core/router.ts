@@ -1,5 +1,5 @@
 // Hash-based routing: works on GitHub Pages sub-paths and offline without server rewrites.
-export const ROUTES = ['library', 'player', 'lyrics', 'word', 'saved'] as const;
+export const ROUTES = ['library', 'player', 'lyrics', 'saved', 'settings'] as const;
 export type Route = (typeof ROUTES)[number];
 
 export function parseRoute(hash: string): Route {

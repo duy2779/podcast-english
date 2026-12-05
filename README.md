@@ -2,6 +2,15 @@
 
 PWA học tiếng Anh qua podcast: phát MP3, phụ đề đồng bộ kiểu Spotify, chạm từ để tra từ điển. Chạy offline, cài lên màn hình chính iPhone.
 
+## Tính năng
+
+- **Thư viện**: import cả thư mục MP3 kèm phụ đề (`.json` của Whisper, `.srt`, `.vtt`) từ app Files; app ghép theo tên file. Vuốt sang trái để xoá một tập. Nhớ vị trí nghe của từng tập.
+- **Trình phát**: phát/tạm dừng, tua, ±15 giây, tập trước/sau, vẫn phát khi khoá màn hình (có nút trên màn hình khoá).
+- **Phụ đề**: tự cuộn, tô sáng dòng và từ đang đọc. Chạm dòng khác để tua tới đó; chạm một từ trong dòng đang phát để tra từ. Có lặp lại câu (🔁) và chỉnh cỡ chữ (Aa).
+- **Từ điển**: nghĩa tiếng Anh (dictionaryapi.dev, nhớ lại để dùng offline) và tiếng Việt (offline). Phát âm, câu gốc trong podcast, nghe lại câu, lưu từ. Vuốt xuống hoặc bấm Xong để đóng.
+- **Từ đã lưu**: tìm theo từ hoặc câu, ▶ nghe lại câu gốc, chạm để mở lại từ điển, Sửa → xoá.
+- **Cài đặt** (⚙︎ ở Thư viện): dung lượng đã dùng, số tập, số từ, bật "không tự xoá dữ liệu".
+
 ## Chạy trên máy tính
 
 ```powershell
@@ -10,7 +19,10 @@ npm run dev      # bản dev: http://localhost:5173
 npm test         # chạy test
 npm run build    # build ra thư mục dist/
 npm run preview  # xem bản build: http://localhost:4173
+npm run e2e      # test giao diện trên WebKit (engine của Safari), giả lập iPhone
 ```
+
+Lần đầu chạy `npm run e2e` cần cài trình duyệt WebKit cho Playwright: `npx playwright install webkit`.
 
 ## Đăng lên mạng (GitHub Pages)
 
@@ -86,10 +98,12 @@ Audio được lưu trong app (IndexedDB), nên sau khi import có thể xoá b�
 
 ## Cấu trúc
 
-- `src/core/`: logic thuần, có test (Vitest).
-- `src/screens/`: các màn hình (Preact).
-- `src/storage/`: IndexedDB (`db.ts`) và import file (`library.ts`).
-- `scripts/gen-icons.mjs`: sinh icon tạm (`npm run icons`).
+- `src/core/`: logic thuần, có test (Vitest): đọc phụ đề, đồng bộ từ, tra từ, lọc từ đã lưu…
+- `src/player/engine.ts`: một thẻ `<audio>` dùng chung cho cả app, Media Session (màn hình khoá).
+- `src/screens/`: các màn hình (Preact): Thư viện, Trình phát, Phụ đề, sheet Từ điển, Từ đã lưu, Cài đặt.
+- `src/storage/`: IndexedDB (`db.ts`), import file (`library.ts`), từ điển (`dictionary.ts`, `viDict.ts`), từ đã lưu (`savedWords.ts`).
+- `e2e/`: test Playwright (WebKit) cho các luồng chính.
+- `scripts/`: sinh icon, kiểm tra file phụ đề, tạo từ điển Anh–Việt.
 - Kế hoạch: `PLAN.md`. Tiến độ: `PROGRESS.md`.
 
 ## Từ điển Anh–Việt (offline)
@@ -101,3 +115,15 @@ Tạo lại (khi muốn cập nhật dữ liệu): tải file JSONL ở https://
 ```powershell
 node scripts/build-vi-dict.mjs "<đường dẫn file .jsonl>"
 ```
+
+## Dữ liệu và quyền riêng tư
+
+- Mọi thứ (audio, phụ đề, vị trí nghe, từ đã lưu) chỉ nằm trên máy, trong IndexedDB của app. Không có tài khoản, không gửi dữ liệu đi đâu.
+- Mạng chỉ dùng để tải app và tra nghĩa tiếng Anh ở `api.dictionaryapi.dev` (chỉ gửi từ cần tra).
+- Xoá app khỏi màn hình chính sẽ xoá toàn bộ dữ liệu.
+
+## Gặp sự cố trên iPhone
+
+- **Không thấy bản mới**: đóng hẳn app (vuốt lên khỏi đa nhiệm) rồi mở lại; app tự cập nhật khi có mạng.
+- **Bấm ▶ mà không phát** (thường gặp ngay sau khi mở app): bấm ▶ ở trình phát một lần nữa. iOS chỉ cho phát âm thanh sau khi người dùng chạm.
+- **Từ không có nghĩa khi offline**: nghĩa tiếng Anh chỉ có cho từ đã tra khi có mạng. Nhấn giữ vào từ → **Tra cứu** để dùng từ điển của iPhone.

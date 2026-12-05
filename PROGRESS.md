@@ -18,7 +18,7 @@
 | 7 | Từ điển | ✅ Đã duyệt |
 | 7b | Nghĩa tiếng Việt | ✅ Đã duyệt |
 | 8 | Từ đã lưu | ✅ Đã duyệt |
-| 9 | Hoàn thiện | ⏳ Chưa làm |
+| 9 | Hoàn thiện | ✅ Đã duyệt |
 
 Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã duyệt
 
@@ -175,6 +175,18 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - `npm test`: 91 test đạt; `tsc`, build đạt; Playwright WebKit 9 test đạt (thêm 1: lưu 2 từ, tìm, ▶ nghe lại câu rồi tự dừng, mở lại từ điển, xoá).
 - Việc còn dở: thử trên iPhone. Lưu ý: bấm ▶ ở một tập khác khi app vừa mở (chưa phát gì) có thể bị iOS chặn tự phát; khi đó bấm ▶ ở trình phát mini.
 - Phase 8 đã duyệt, commit và push 2026-12-05. Việc tiếp theo: Phase 9 (Hoàn thiện).
+
+### 2026-12-05 · Phase 9 (Hoàn thiện)
+- Rà soát theo `ios-review` trên màn hình thật (375×667, 375×812, 440×956) và đo bằng script: vùng an toàn đúng, mọi nút có nhãn, không chữ nào dưới 4.5:1. Chế độ sáng không làm (Q4). Người dùng chọn sửa 3 mục (bỏ qua Dynamic Type vì đã có nút Aa ở Phụ đề):
+  1. `DictSheet.tsx` + CSS: nội dung cuộn trong `.sheet-scroll`, hàng "Xong" ghim ở đáy (luôn thấy); vuốt xuống từ thanh kéo (hoặc khi nội dung đang ở đầu) để đóng; phím Esc cũng đóng.
+  2. Thanh tua ở Trình phát: vùng chạm 44pt (bố cục giữ nguyên).
+  3. Trình phát mini: vùng chạm 44pt.
+- Màn **Cài đặt** (`src/screens/Settings.tsx`, nút ⚙︎ ở Thư viện, route `#/settings`): dung lượng đã dùng + thanh, audio (số tập, dung lượng), số từ đã lưu, số từ đã tra; "Không tự xoá dữ liệu" (Đã bật / nút Bật). `src/core/storageInfo.ts` + test (`formatBytes`), `storageSummary()` trong `db.ts`.
+- Bỏ màn giữ chỗ `WordSheet.tsx` và route `word` (từ điển là sheet).
+- README: thêm Tính năng, `npm run e2e`, Cấu trúc đầy đủ, Dữ liệu và quyền riêng tư, Gặp sự cố trên iPhone.
+- Test e2e cả luồng (import → nghe → tra → lưu → vuốt đóng sheet → Cài đặt → xoá tập → nghe lại câu của tập đã xoá thì báo). `npm test`: 93 test đạt; `tsc`, build đạt; Playwright WebKit 10 test đạt.
+- Việc còn dở: người dùng dùng app một buổi học thật trên iPhone và ghi lại chỗ khó dùng.
+- Phase 9 đã duyệt, commit và push 2026-12-05. Đã xong tất cả các phase của bản 1.
 
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 

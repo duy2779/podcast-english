@@ -262,3 +262,52 @@ test('save words, find them, replay the sentence and delete', async ({ page }) =
   await expect(items).toHaveCount(1);
   await expect(page.getByText('1 từ')).toBeVisible();
 });
+
+test('full flow: import, listen, look up, save, settings, delete', async ({ page }) => {
+  await page.route('https://api.dictionaryapi.dev/**', (route) => route.fulfill({ json: dramatic }));
+  await openLyrics(page);
+
+  // listen: tap a line, it plays; pause
+  await line(page, 0).click();
+  await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeVisible();
+  await page.getByRole('button', { name: 'Tạm dừng' }).click();
+
+  // look up and save; the Done button stays visible without scrolling
+  await line(page, 0).getByRole('button', { name: 'dramatic.' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: 'Lưu từ' }).click();
+  await expect(sheet.getByRole('button', { name: 'Xong' })).toBeInViewport();
+
+  // swipe the sheet down to close it
+  await sheet.locator('.sheet-grip').evaluate((el) => {
+    // WebKit on desktop has no Touch constructor: a plain event carrying `touches` is enough here.
+    const fire = (type: string, y: number) => {
+      const e = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(e, 'touches', { value: type === 'touchend' ? [] : [{ clientX: 180, clientY: y }] });
+      el.dispatchEvent(e);
+    };
+    fire('touchstart', 150);
+    fire('touchmove', 250);
+    fire('touchmove', 400);
+    fire('touchend', 400);
+  });
+  await expect(sheet).toBeHidden();
+
+  // library → settings shows the counts
+  await page.goto('./#/');
+  await expect(page.getByRole('link', { name: /Từ đã lưu/ })).toContainText('1 từ');
+  await page.getByRole('link', { name: 'Cài đặt' }).click();
+  await expect(page.getByRole('heading', { name: 'Cài đặt' })).toBeVisible();
+  await expect(page.locator('.settings-row', { hasText: 'Audio (1 tập)' })).toBeVisible();
+  await expect(page.locator('.settings-row', { hasText: 'Từ đã lưu' }).locator('.value')).toHaveText('1');
+  await expect(page.locator('.settings-row', { hasText: 'Từ đã tra' }).locator('.value')).toHaveText('1');
+
+  // delete the episode: the saved word stays, replay explains the episode is gone
+  await page.getByRole('link', { name: 'Thư viện' }).click();
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: /Xoá tập/ }).click({ force: true });
+  await expect(page.locator('a.ep')).toHaveCount(0);
+  await page.getByRole('link', { name: /Từ đã lưu/ }).click();
+  await page.getByRole('button', { name: /Nghe lại câu gốc/ }).click();
+  await expect(page.getByText('Tập này đã bị xoá khỏi thư viện')).toBeVisible();
+});

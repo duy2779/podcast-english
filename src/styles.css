@@ -139,7 +139,8 @@ input, textarea, select { font-size: 16px; }
 .np-sub { font-size: 15px; color: var(--text-dim); }
 .seek { display: flex; flex-direction: column; gap: 4px; }
 .seek input {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0;
+  /* 44pt touch target; negative margins keep the old 28px layout. */
+  -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: -8px 0;
   background: transparent; touch-action: none;
 }
 .seek input::-webkit-slider-runnable-track {
@@ -173,11 +174,11 @@ input, textarea, select { font-size: 16px; }
 .with-mini .screen { padding-bottom: calc(var(--safe-bottom) + 100px); }
 .mini {
   position: fixed; left: 10px; right: 10px; bottom: calc(var(--safe-bottom) + 10px); z-index: 10;
-  background: var(--surface-2); border-radius: 16px; padding: 10px 6px 10px 12px;
+  background: var(--surface-2); border-radius: 16px; padding: 8px 6px 8px 12px;
   display: flex; align-items: center; gap: 6px; overflow: hidden;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
-.mini-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.mini-link { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 12px; }
 .mini-badge {
   width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; background: var(--card-blue); color: var(--accent);
   display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
@@ -280,10 +281,15 @@ input, textarea, select { font-size: 16px; }
 .sheet {
   /* Fixed height (not max-height): the sheet opens at full size right away instead of growing
      when the meanings arrive, and does not jump when switching tabs. */
-  width: 100%; height: calc(100dvh - var(--safe-top) - 120px); overflow-y: auto; overscroll-behavior: contain;
+  width: 100%; height: calc(100dvh - var(--safe-top) - 120px); overflow: hidden;
   background: var(--bg); color: var(--text); border-radius: 26px 26px 0 0; outline: none;
-  padding: 10px 22px calc(var(--safe-bottom) + 20px); display: flex; flex-direction: column; gap: 18px;
+  padding: 10px 0 calc(var(--safe-bottom) + 12px); display: flex; flex-direction: column; gap: 10px;
   animation: slide-up 0.25s ease-out;
+}
+/* Content scrolls; the grip and the "Xong" row stay in place. */
+.sheet-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 4px 22px 8px; display: flex; flex-direction: column; gap: 18px;
 }
 @keyframes slide-up { from { transform: translateY(100%); } }
 @keyframes fade { from { background: rgba(14, 16, 19, 0); } }
@@ -329,7 +335,7 @@ input, textarea, select { font-size: 16px; }
 .example { margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--text-dim); font-style: italic; }
 .synonyms { font-size: 14px; color: var(--text-dim); }
 .synonyms span { color: var(--text); }
-.sheet-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-foot { padding: 10px 22px 0; border-top: 1px solid var(--surface-2); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sheet-hint { font-size: 12px; line-height: 1.4; color: var(--text-dim); }
 .sheet-hint b { color: var(--text); }
 .done-btn {
@@ -364,3 +370,15 @@ input, textarea, select { font-size: 16px; }
 .saved-ipa, .saved-source { font-size: 14px; color: var(--text-dim); }
 .saved-source { font-size: 12px; }
 .saved-sentence { font-size: 15px; line-height: 1.4; color: #c9cdd2; }
+/* Phase 9: settings */
+.icon-btn.gear { margin-left: auto; margin-right: -4px; color: var(--text-dim); }
+.settings-group { margin-top: 24px; }
+.settings-card { background: var(--surface); border-radius: 16px; padding: 4px 16px; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 16px; }
+.settings-row + .settings-row { border-top: 1px solid var(--surface-2); }
+.settings-row .value { color: var(--text-dim); text-align: right; font-variant-numeric: tabular-nums; }
+.settings-note { margin: 8px 4px 0; font-size: 13px; line-height: 1.45; color: var(--text-dim); }
+.usage-bar { height: 6px; border-radius: 3px; background: var(--surface-2); margin: 4px 0 12px; overflow: hidden; }
+.usage-bar > span { display: block; height: 100%; background: var(--accent); }
+.pill-btn { min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--surface-2); color: var(--accent); font-size: 15px; font-weight: 600; }
+.ok { color: var(--accent); }

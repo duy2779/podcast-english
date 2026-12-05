@@ -7,8 +7,8 @@ import { parseRoute, type Route } from './core/router';
 import { Library } from './screens/Library';
 import { Player } from './screens/Player';
 import { Lyrics } from './screens/Lyrics';
-import { WordSheet } from './screens/WordSheet';
 import { SavedWords } from './screens/SavedWords';
+import { Settings } from './screens/Settings';
 import { MiniPlayer } from './screens/MiniPlayer';
 import { restoreLast, usePlayer } from './player/engine';
 
@@ -16,8 +16,8 @@ const SCREENS: Record<Route, () => preact.JSX.Element> = {
   library: Library,
   player: Player,
   lyrics: Lyrics,
-  word: WordSheet,
   saved: SavedWords,
+  settings: Settings,
 };
 
 function App() {

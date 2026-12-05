@@ -10,11 +10,11 @@ describe('parseRoute', () => {
   it('reads known routes, ignoring extra path and query', () => {
     expect(parseRoute('#/player')).toBe('player');
     expect(parseRoute('#/lyrics/12')).toBe('lyrics');
-    expect(parseRoute('#/word?w=habit')).toBe('word');
+    expect(parseRoute('#/settings?x=1')).toBe('settings');
     expect(parseRoute('#saved')).toBe('saved');
   });
   it('round-trips with href', () => {
-    for (const r of ['library', 'player', 'lyrics', 'word', 'saved'] as const) {
+    for (const r of ['library', 'player', 'lyrics', 'saved', 'settings'] as const) {
       expect(parseRoute(href(r))).toBe(r);
     }
   });
