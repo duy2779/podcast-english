@@ -17,11 +17,21 @@ export interface Episode {
 
 export interface SavedWord {
   id?: number;
+  /** Normalized lookup key ("habit"). One record per word. */
   word: string;
   episodeId: string;
+  /** Episode title when saved, shown even if the episode is later deleted. */
+  episodeTitle: string;
   segmentIndex: number;
+  /** Sentence start and end in seconds. */
   time: number;
+  end: number;
+  /** Sentence as displayed, and its words, so the dictionary sheet can be rebuilt. */
   sentence: string;
+  words: string[];
+  /** Index of the tapped word in `words`. */
+  wordIndex: number;
+  ipa?: string;
   savedAt: number;
 }
 

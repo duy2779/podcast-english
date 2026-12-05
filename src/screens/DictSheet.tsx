@@ -4,7 +4,9 @@ import type { Segment } from '../core/transcript';
 import { normalizeWord } from '../core/words';
 import { formatDuration } from '../core/format';
 import { loopRange } from '../core/repeat';
-import { getState, pause, play, playRange } from '../player/engine';
+import { getState, pause, play, playSentence } from '../player/engine';
+import type { SavedWord } from '../storage/db';
+import { findSaved, removeSaved, saveWord } from '../storage/savedWords';
 import { type Lookup, lookup } from '../storage/dictionary';
 import { type ViLookup, lookupVi } from '../storage/viDict';
 
@@ -16,11 +18,27 @@ const LOOKUP_HINT = (
 
 /** Dictionary bottom sheet. Pauses the audio while open and resumes on close (Q2).
  *  Two tabs, English and Vietnamese meanings; always opens on English (Q10). */
-export function DictSheet({ seg, wordIndex, onClose }: { seg: Segment; wordIndex: number; onClose: () => void }) {
+export function DictSheet({
+  seg,
+  wordIndex,
+  episodeId,
+  episodeTitle,
+  segmentIndex,
+  onClose,
+}: {
+  seg: Segment;
+  wordIndex: number;
+  episodeId: string;
+  episodeTitle: string;
+  segmentIndex: number;
+  onClose: () => void;
+}) {
   const word = normalizeWord(seg.words[wordIndex].w);
   const [result, setResult] = useState<Lookup | null>(null);
   const [vi, setVi] = useState<ViLookup | null>(null);
   const [tab, setTab] = useState<'en' | 'vi'>('en');
+  const [saved, setSaved] = useState<SavedWord | null>(null);
+  const [gone, setGone] = useState(false);
   const wasPlaying = useRef(getState().playing);
   const sheet = useRef<HTMLDivElement>(null);
 
@@ -38,6 +56,7 @@ export function DictSheet({ seg, wordIndex, onClose }: { seg: Segment; wordIndex
     setVi(null);
     lookup(word).then((r) => live && setResult(r));
     lookupVi(word).then((r) => live && setVi(r));
+    findSaved(word).then((r) => live && setSaved(r ?? null)).catch(() => {});
     return () => {
       live = false;
     };
@@ -59,7 +78,30 @@ export function DictSheet({ seg, wordIndex, onClose }: { seg: Segment; wordIndex
 
   const replay = () => {
     wasPlaying.current = false; // closing after a replay should not start playing again
-    playRange(loopRange(seg));
+    playSentence(episodeId, loopRange(seg)).then((ok) => setGone(!ok));
+  };
+
+  const toggleSave = async () => {
+    if (saved) {
+      await removeSaved(saved.id!);
+      setSaved(null);
+      return;
+    }
+    setSaved(
+      await saveWord({
+        word,
+        episodeId,
+        episodeTitle,
+        segmentIndex,
+        time: seg.start,
+        end: seg.end,
+        sentence: seg.words.map((w) => w.w).join(' '),
+        words: seg.words.map((w) => w.w),
+        wordIndex,
+        ipa: entry?.phonetic || undefined,
+        savedAt: Date.now(),
+      }),
+    );
   };
 
   return (
@@ -74,6 +116,14 @@ export function DictSheet({ seg, wordIndex, onClose }: { seg: Segment; wordIndex
           </div>
           <button class="round-btn accent" onClick={speak} aria-label="Nghe phát âm">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" /><path d="M19 6a8.5 8.5 0 0 1 0 12" /></svg>
+          </button>
+          <button
+            class={`round-btn${saved ? ' saved' : ''}`}
+            onClick={toggleSave}
+            aria-label={saved ? 'Bỏ lưu từ' : 'Lưu từ'}
+            aria-pressed={!!saved}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
           </button>
         </div>
 
@@ -91,6 +141,7 @@ export function DictSheet({ seg, wordIndex, onClose }: { seg: Segment; wordIndex
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
             Nghe lại câu · {formatDuration(seg.start)}
           </button>
+          {gone && <p class="sheet-msg">Tập này đã bị xoá khỏi thư viện, không nghe lại được.</p>}
         </div>
 
         <div class="dict-tabs" role="tablist" aria-label="Ngôn ngữ của nghĩa">

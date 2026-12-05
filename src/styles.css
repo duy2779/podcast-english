@@ -342,3 +342,25 @@ input, textarea, select { font-size: 16px; }
 .track-btn:active:not(:disabled) { transform: scale(0.94); }
 .player-controls { gap: 20px; }
 .dock-controls .skip { width: 46px; }
+/* Phase 8: saved words */
+.round-btn.saved { color: var(--accent); }
+.round-btn.small { width: 44px; height: 44px; border-radius: 22px; align-self: center; }
+.round-btn.danger { color: #ff8a80; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.back-link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -8px; font-size: 17px; color: var(--accent); }
+.text-btn { min-height: 44px; padding: 0 4px; font-size: 17px; font-weight: 600; color: var(--accent); }
+.saved-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+.saved-count { font-size: 15px; color: var(--text-dim); }
+.search { display: flex; align-items: center; gap: 8px; height: 40px; border-radius: 12px; background: var(--surface-2); padding: 0 12px; margin-bottom: 10px; }
+.search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--text); font: inherit; font-size: 16px; }
+.search input::placeholder { color: #8e959d; }
+.saved-none { margin: 12px 0; font-size: 15px; color: var(--text-dim); }
+.saved-list { list-style: none; margin: 0; padding: 0; }
+.saved-item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--surface-2); }
+.saved-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+.saved-main:disabled { opacity: 1; cursor: default; }
+.saved-word { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.saved-word b { font-size: 18px; font-weight: 700; }
+.saved-ipa, .saved-source { font-size: 14px; color: var(--text-dim); }
+.saved-source { font-size: 12px; }
+.saved-sentence { font-size: 15px; line-height: 1.4; color: #c9cdd2; }

@@ -184,8 +184,15 @@ export function Lyrics() {
           </div>
         </div>
       )}
-      {lookup && segs?.[lookup.seg] && (
-        <DictSheet seg={segs[lookup.seg]} wordIndex={lookup.word} onClose={() => setLookup(null)} />
+      {lookup && p.id && segs?.[lookup.seg] && (
+        <DictSheet
+          seg={segs[lookup.seg]}
+          wordIndex={lookup.word}
+          episodeId={p.id}
+          episodeTitle={p.title}
+          segmentIndex={lookup.seg}
+          onClose={() => setLookup(null)}
+        />
       )}
     </main>
   );

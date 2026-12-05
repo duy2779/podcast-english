@@ -219,3 +219,46 @@ test('previous / next episode buttons switch episodes and keep playing', async (
   await expect(page.locator('.lyrics-heading h1')).toHaveText('Lesson 1b');
   await expect(page.getByText(/chưa có phụ đề/)).toBeVisible();
 });
+
+test('save words, find them, replay the sentence and delete', async ({ page }) => {
+  await page.route('https://api.dictionaryapi.dev/**', (route) => route.fulfill({ json: dramatic }));
+  await openLyrics(page);
+  const sheet = page.getByRole('dialog');
+  for (const [i, w] of [[0, 'dramatic.'], [1, 'imagine']] as const) {
+    await line(page, i).click();
+    await page.getByRole('button', { name: 'Tạm dừng' }).click();
+    await line(page, i).getByRole('button', { name: w }).click();
+    await expect(sheet.getByText('Sudden, large and easy to notice.')).toBeVisible();
+    await sheet.getByRole('button', { name: 'Lưu từ' }).click();
+    await expect(sheet.getByRole('button', { name: 'Bỏ lưu từ' })).toHaveAttribute('aria-pressed', 'true');
+    await sheet.getByRole('button', { name: 'Xong' }).click();
+  }
+
+  await page.goto('./#/saved');
+  await expect(page.getByText('2 từ')).toBeVisible();
+  const items = page.locator('.saved-item');
+  await expect(items).toHaveCount(2);
+  await expect(items.first()).toContainText('imagine'); // newest first
+  await expect(items.last()).toContainText('Most of us think change has to be dramatic.');
+
+  await page.getByPlaceholder('Tìm từ').fill('DRAM');
+  await expect(items).toHaveCount(1);
+  await expect(items.first()).toContainText('/drəˈmætɪk/');
+
+  // ▶ plays the original sentence (12.4–16.85 s) of that episode
+  await items.first().getByRole('button', { name: /Nghe lại câu gốc/ }).click();
+  await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Phát', exact: true })).toBeVisible({ timeout: 8000 }); // stops at the sentence end
+
+  // tapping the word reopens the dictionary with the saved sentence
+  await items.first().locator('.saved-main').click();
+  await expect(sheet.getByRole('heading', { name: 'dramatic' })).toBeVisible();
+  await expect(sheet.locator('.in-podcast strong')).toHaveText('dramatic.');
+  await sheet.getByRole('button', { name: 'Xong' }).click();
+
+  await page.getByPlaceholder('Tìm từ').fill('');
+  await page.getByRole('button', { name: 'Sửa' }).click();
+  await page.getByRole('button', { name: 'Xoá imagine' }).click();
+  await expect(items).toHaveCount(1);
+  await expect(page.getByText('1 từ')).toBeVisible();
+});

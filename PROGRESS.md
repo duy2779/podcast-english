@@ -17,7 +17,7 @@
 | 6b | Phụ đề: lặp câu, cỡ chữ (tự cuộn đã làm ở 6a) | ✅ Đã duyệt |
 | 7 | Từ điển | ✅ Đã duyệt |
 | 7b | Nghĩa tiếng Việt | ✅ Đã duyệt |
-| 8 | Từ đã lưu | ⏳ Chưa làm |
+| 8 | Từ đã lưu | ✅ Đã duyệt |
 | 9 | Hoàn thiện | ⏳ Chưa làm |
 
 Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã duyệt
@@ -165,6 +165,16 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Việc còn dở: kiểm tra trên iPhone (20 từ thật, offline, dung lượng).
 - Sửa (góp ý trên iPhone): sheet từ điển mở ở khoảng 30% rồi mới giãn lên 80% khi có nghĩa. `.sheet` đổi `max-height` thành `height` cố định, nên mở ra là đủ cao ngay và không nhảy khi đổi tab. Đã đo: chiều cao lúc "Đang tra…" và sau khi có nghĩa bằng nhau.
 - Phase 7b đã duyệt, commit và push 2026-12-05. Việc tiếp theo: Phase 8 (Từ đã lưu).
+
+### 2026-12-05 · Phase 8 (Từ đã lưu)
+- `src/storage/db.ts`: `SavedWord` thêm `episodeTitle`, `end`, `words`, `wordIndex`, `ipa` (không cần nâng phiên bản DB).
+- `src/storage/savedWords.ts` + test: `listSaved` (mới nhất trước), `findSaved`, `saveWord` (mỗi từ chỉ lưu 1 lần), `removeSaved`. `src/core/savedWords.ts` + test: `filterSaved` (tìm theo từ hoặc câu, không phân biệt hoa thường/dấu), `savedSegment` (dựng lại câu cho sheet từ điển), `sourceLabel` ("tên tập · m:ss").
+- `src/player/engine.ts`: `playSentence(id, range)` nạp tập (nếu khác tập đang phát) rồi phát đúng câu, hết câu tự dừng.
+- `src/screens/DictSheet.tsx`: nút Lưu (dấu trang) cạnh nút 🔊 theo mẫu; bấm lần nữa để bỏ lưu. "Nghe lại câu" giờ dùng `playSentence`, tập đã bị xoá thì báo.
+- `src/screens/SavedWords.tsx` theo mẫu: "‹ Thư viện", tiêu đề + số từ, ô Tìm từ, mỗi dòng có từ, IPA, câu gốc, "tên tập · thời điểm", nút ▶ nghe lại câu gốc; chạm vào từ thì mở lại sheet từ điển; nút Sửa → hiện nút xoá từng từ. Chưa có từ nào thì có hướng dẫn.
+- `npm test`: 91 test đạt; `tsc`, build đạt; Playwright WebKit 9 test đạt (thêm 1: lưu 2 từ, tìm, ▶ nghe lại câu rồi tự dừng, mở lại từ điển, xoá).
+- Việc còn dở: thử trên iPhone. Lưu ý: bấm ▶ ở một tập khác khi app vừa mở (chưa phát gì) có thể bị iOS chặn tự phát; khi đó bấm ▶ ở trình phát mini.
+- Phase 8 đã duyệt, commit và push 2026-12-05. Việc tiếp theo: Phase 9 (Hoàn thiện).
 
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 
