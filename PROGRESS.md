@@ -13,7 +13,7 @@
 | 3 | Script Whisper | ✅ Đã duyệt |
 | 4 | Import + Thư viện + lưu trữ | ✅ Đã duyệt |
 | 5 | Trình phát | ✅ Đã duyệt |
-| 6a | Phụ đề: hiển thị, highlight, tua | 👀 Chờ duyệt |
+| 6a | Phụ đề: hiển thị, highlight, tua | ✅ Đã duyệt |
 | 6b | Phụ đề: lặp câu, cỡ chữ (tự cuộn đã làm ở 6a) | ⏳ Chưa làm |
 | 7 | Từ điển | ⏳ Chưa làm |
 | 7b | Nghĩa tiếng Việt | ⏳ Chưa làm |
@@ -119,6 +119,7 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Làm sớm phần tự cuộn của 6b: dòng đang phát luôn được cuộn tới khoảng 1/3 màn hình (`scrollTo` mượt). Khi vuốt/cuộn tay (`touchmove`, `wheel`) thì tạm dừng tự cuộn và hiện nút "↓ Về đoạn đang phát" ở trên thanh điều khiển; bấm nút hoặc chạm một dòng thì tự cuộn lại.
 - Đã thử trên trình duyệt: dòng đang phát nằm ở 270/812 px khi đang phát, cuộn tay hiện nút, bấm nút quay lại đúng chỗ. Không lỗi console.
 - Phase 6b còn: lặp câu, cỡ chữ, test Playwright WebKit.
+- Phase 6a đã duyệt 2026-12-05. Việc tiếp theo: Phase 6b.
 
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 
