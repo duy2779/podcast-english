@@ -1,4 +1,6 @@
 import type { Route } from '../core/router';
+import { RESTART_SECONDS, prevAction } from '../core/playlist';
+import { currentTime, seek, usePlayer } from '../player/engine';
 import { goToEpisode, useAdjacent } from '../player/useAdjacent';
 
 function TrackIcon({ dir, size }: { dir: 'prev' | 'next'; size: number }) {
@@ -19,15 +21,23 @@ function TrackIcon({ dir, size }: { dir: 'prev' | 'next'; size: number }) {
   );
 }
 
-/** "Previous episode" or "next episode" button; disabled at either end of the library. */
+/** Previous / next episode, both starting from the beginning.
+ *  Previous first restarts the current episode (once past its first seconds), like a music player.
+ *  Disabled when there is nothing to do. */
 export function TrackButton({ dir, id, route, size = 24 }: { dir: 'prev' | 'next'; id: string | null; route: Route; size?: number }) {
   const adj = useAdjacent(id);
+  const { time } = usePlayer();
   const target = adj[dir];
+  const canRestart = dir === 'prev' && !!id && time > RESTART_SECONDS;
+  const onClick = () => {
+    if (dir === 'prev' && prevAction(currentTime(), !!target) === 'restart') seek(0);
+    else if (target) goToEpisode(target, route);
+  };
   return (
     <button
       class="track-btn"
-      disabled={!target}
-      onClick={() => target && goToEpisode(target, route)}
+      disabled={!target && !canRestart}
+      onClick={onClick}
       aria-label={dir === 'prev' ? 'Tập trước' : 'Tập sau'}
     >
       <TrackIcon dir={dir} size={size} />

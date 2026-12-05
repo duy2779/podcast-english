@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adjacentIds } from './playlist';
+import { adjacentIds, prevAction } from './playlist';
 
 const eps = [
   { id: '101c', title: '101c Day' },
@@ -21,5 +21,19 @@ describe('adjacentIds', () => {
   it('returns nothing for an unknown id', () => {
     expect(adjacentIds(eps, 'nope')).toEqual({ prev: null, next: null });
     expect(adjacentIds(eps, null)).toEqual({ prev: null, next: null });
+  });
+});
+
+describe('prevAction', () => {
+  it('restarts the episode once past the first seconds', () => {
+    expect(prevAction(42, true)).toBe('restart');
+    expect(prevAction(3.5, true)).toBe('restart');
+  });
+  it('goes to the previous episode near the start', () => {
+    expect(prevAction(0, true)).toBe('previous');
+    expect(prevAction(2.9, true)).toBe('previous');
+  });
+  it('restarts when there is no previous episode', () => {
+    expect(prevAction(1, false)).toBe('restart');
   });
 });

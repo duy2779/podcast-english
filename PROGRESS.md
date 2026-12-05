@@ -188,6 +188,12 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Việc còn dở: người dùng dùng app một buổi học thật trên iPhone và ghi lại chỗ khó dùng.
 - Phase 9 đã duyệt, commit và push 2026-12-05. Đã xong tất cả các phase của bản 1.
 
+### 2026-12-05 · Sửa nút tập trước / tập sau (theo yêu cầu)
+- ⏮ giống app nghe nhạc: đã nghe quá 3 giây thì về đầu tập đang nghe; bấm lần nữa (trong 3 giây đầu) thì sang tập trước. Ở tập đầu tiên, ⏮ vẫn dùng được để về đầu tập.
+- ⏮ / ⏭ sang tập khác luôn phát **từ đầu** (không nghe tiếp từ vị trí đã lưu); đang phát thì phát tiếp.
+- `src/core/playlist.ts`: `prevAction` + `RESTART_SECONDS` (3 test). `engine.load(id, { fromStart })`. `useAdjacent.ts`: `goToEpisode` nạp từ đầu. `TrackButtons.tsx`.
+- `npm test`: 96 test đạt; Playwright WebKit thêm 1 test (tổng 11, đều đạt; test "cuộn tay" lỗi 1 lần do máy đang bận chạy Whisper, chạy lại 3 lần đều đạt).
+
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 
 Khi người dùng gõ **"Chạy Whisper cho <Volume/Lesson>"** (vd. "Chạy Whisper cho Volume 1 Lesson 02–10"), làm như sau, không hỏi lại:

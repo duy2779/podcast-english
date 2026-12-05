@@ -55,8 +55,9 @@ export async function savePositionNow(): Promise<void> {
   await savePosition(state.id, audio.currentTime).catch(() => {});
 }
 
-/** Loads an episode (paused). Returns false when it no longer exists. */
-export function load(id: string): Promise<boolean> {
+/** Loads an episode (paused), at its saved position or from the start.
+ *  Returns false when it no longer exists. */
+export function load(id: string, opts: { fromStart?: boolean } = {}): Promise<boolean> {
   if (id === state.id) return loading ?? Promise.resolve(true);
   loading = (async () => {
     await savePositionNow();
@@ -65,7 +66,7 @@ export function load(id: string): Promise<boolean> {
     audio.pause();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(ep.audio);
-    pendingSeek = resumeAt(ep.position, ep.duration);
+    pendingSeek = opts.fromStart ? 0 : resumeAt(ep.position, ep.duration);
     set({
       id,
       title: ep.title,

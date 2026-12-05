@@ -220,6 +220,36 @@ test('previous / next episode buttons switch episodes and keep playing', async (
   await expect(page.getByText(/chưa có phụ đề/)).toBeVisible();
 });
 
+test('previous restarts the episode first; previous / next start episodes from the beginning', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('input[type=file]').setInputFiles([
+    { name: 'Lesson 1a.wav', mimeType: 'audio/wav', buffer: silentWav(40) },
+    { name: 'Lesson 1b.wav', mimeType: 'audio/wav', buffer: silentWav(40) },
+  ]);
+  await page.locator('a.ep', { hasText: 'Lesson 1a' }).click();
+  const prev = page.getByRole('button', { name: 'Tập trước' });
+  const next = page.getByRole('button', { name: 'Tập sau' });
+  const elapsed = page.locator('.seek-times span').first();
+  const fwd = page.getByRole('button', { name: 'Tới 15 giây' });
+
+  await page.getByRole('button', { name: 'Phát', exact: true }).click();
+  await fwd.click(); // 1a is now at ~0:15 and that position is saved
+  await expect(prev).toBeEnabled(); // first episode: previous restarts it
+  await next.click();
+  await expect(page.locator('.np-title')).toHaveText('Lesson 1b');
+  await expect(elapsed).toHaveText(/^0:0[0-2]$/); // next starts from the beginning
+
+  await fwd.click();
+  await expect(elapsed).toHaveText(/^0:1/);
+  await prev.click(); // past the first seconds: restart this episode
+  await expect(page.locator('.np-title')).toHaveText('Lesson 1b');
+  await expect(elapsed).toHaveText(/^0:0[0-2]$/);
+  await prev.click(); // near the start: previous episode, from its beginning (not 0:15)
+  await expect(page.locator('.np-title')).toHaveText('Lesson 1a');
+  await expect(elapsed).toHaveText(/^0:0[0-2]$/);
+  await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeVisible();
+});
+
 test('save words, find them, replay the sentence and delete', async ({ page }) => {
   await page.route('https://api.dictionaryapi.dev/**', (route) => route.fulfill({ json: dramatic }));
   await openLyrics(page);

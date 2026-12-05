@@ -19,10 +19,10 @@ export function useAdjacent(id: string | null): Adjacent {
   return adj;
 }
 
-/** Switches to another episode on the same screen, and keeps playing if it was playing. */
+/** Switches to another episode on the same screen, from its start, and keeps playing if it was playing. */
 export async function goToEpisode(id: string, route: Route): Promise<void> {
   const wasPlaying = getState().playing;
-  if (!(await load(id))) return;
+  if (!(await load(id, { fromStart: true }))) return;
   location.replace(`${href(route)}?id=${encodeURIComponent(id)}`);
   if (wasPlaying) play();
 }
