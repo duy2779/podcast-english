@@ -7,6 +7,8 @@ import { FONT, loopRange, parseFontSize, stepFontSize } from '../core/repeat';
 import { usePosition } from '../player/usePosition';
 import { LineText, lineState } from './TranscriptLine';
 import { PauseIcon, PlayIcon } from './ui';
+import { DictSheet } from './DictSheet';
+import { normalizeWord } from '../core/words';
 
 const SIZE_KEY = 'pe.lyricSize';
 
@@ -20,6 +22,7 @@ export function Lyrics() {
   const [follow, setFollow] = useState(true);
   const [size, setSize] = useState(() => parseFontSize(localStorage.getItem(SIZE_KEY)));
   const [sizeOpen, setSizeOpen] = useState(false);
+  const [lookup, setLookup] = useState<{ seg: number; word: number } | null>(null);
 
   const changeSize = (dir: 1 | -1) => {
     const next = stepFontSize(size, dir);
@@ -44,7 +47,10 @@ export function Lyrics() {
 
   // A finger or wheel scroll pauses auto-scroll (our own scrollTo fires neither event).
   useEffect(() => {
-    const stop = () => setFollow(false);
+    // Scrolling inside the dictionary sheet is not a transcript scroll.
+    const stop = (e: Event) => {
+      if (!(e.target as Element | null)?.closest?.('.sheet')) setFollow(false);
+    };
     addEventListener('touchmove', stop, { passive: true });
     addEventListener('wheel', stop, { passive: true });
     return () => {
@@ -114,11 +120,23 @@ export function Lyrics() {
         <ol class="lines" ref={list} style={{ '--lyric-size': `${size}px` }}>
           {segs.map((seg, i) => {
             const state = lineState(i, pos.segment);
+            // Q9: tap another line to play it; tap a word in the current line to look it up.
             return (
               <li key={i}>
-                <button class="line" onClick={() => jump(i)} aria-current={state === 'current' ? 'true' : undefined}>
-                  <LineText seg={seg} state={state} word={state === 'current' ? pos.word : -1} />
-                </button>
+                {state === 'current' ? (
+                  <div class="line" aria-current="true">
+                    <LineText
+                      seg={seg}
+                      state={state}
+                      word={pos.word}
+                      onWord={(w) => normalizeWord(seg.words[w].w) && setLookup({ seg: i, word: w })}
+                    />
+                  </div>
+                ) : (
+                  <button class="line" onClick={() => jump(i)}>
+                    <LineText seg={seg} state={state} word={-1} />
+                  </button>
+                )}
               </li>
             );
           })}
@@ -163,6 +181,9 @@ export function Lyrics() {
             </button>
           </div>
         </div>
+      )}
+      {lookup && segs?.[lookup.seg] && (
+        <DictSheet seg={segs[lookup.seg]} wordIndex={lookup.word} onClose={() => setLookup(null)} />
       )}
     </main>
   );

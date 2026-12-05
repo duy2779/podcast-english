@@ -228,4 +228,5 @@ Các quyết định Q1–Q4 đã chốt ở mục 9.
 - **Q5 (2026-12-04):** **giữ Import**, không đóng gói MP3 vào app. Tổng audio hơn 3 GB, vượt giới hạn khoảng 1 GB của GitHub Pages. Import một lần cả thư mục từ app Files. App đăng công khai được (không kèm MP3).
 - **Q6 (2026-12-04):** phụ đề tạo bằng Whisper **lưu cạnh file MP3** trong thư mục audio của người dùng (mỗi MP3 một file `.json` cùng tên). Khi dùng, import cả MP3 lẫn phụ đề của một lesson cùng lúc, app tự ghép theo tên (đã có ở Phase 4). **Không** đóng gói phụ đề lên GitHub, **không** tải audio từ cloud. Hiện chỉ chạy Whisper cho Volume 1 / Lesson 01; các lesson khác người dùng quyết định sau khi app xong.
 - **Q7 (2026-12-05):** **bỏ chỉnh tốc độ phát** (nghe nhanh/chậm), người dùng không cần. Audio luôn phát ở 1×. Phase 6b cũng không có nút tốc độ.
-- **Q8 (2026-12-05):** **bỏ mốc thời gian** trên từng dòng phụ đề (thay Q1). Chạm vào dòng thì tua tới dòng đó. Trước Phase 7 cần chốt: chạm từ mở từ điển thế nào để không lẫn với chạm dòng để tua.
+- **Q8 (2026-12-05):** **bỏ mốc thời gian** trên từng dòng phụ đề (thay Q1). Chạm vào dòng thì tua tới dòng đó. Cách chạm từ đã chốt ở Q9.
+- **Q9 (2026-12-05):** **chạm 2 bước**. Chạm dòng khác: tua tới dòng đó. Chạm một từ trong dòng **đang phát**: mở từ điển. Tra từ ở dòng khác thì chạm 2 lần (lần 1 tua, lần 2 tra).

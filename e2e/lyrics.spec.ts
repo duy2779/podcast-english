@@ -95,3 +95,67 @@ test('manual scroll shows "back to current line"', async ({ page }) => {
   await back.click();
   await expect(back).toBeHidden();
 });
+
+const dramatic = [
+  {
+    word: 'dramatic',
+    phonetic: '/drəˈmætɪk/',
+    phonetics: [{ text: '/drəˈmætɪk/', audio: '' }],
+    meanings: [
+      {
+        partOfSpeech: 'adjective',
+        definitions: [{ definition: 'Sudden, large and easy to notice.', example: 'A dramatic change.' }],
+        synonyms: ['striking'],
+      },
+    ],
+  },
+];
+
+test('tap a word in the current line opens the dictionary, pausing then resuming', async ({ page }) => {
+  let calls = 0;
+  await page.route('https://api.dictionaryapi.dev/**', (route) => {
+    calls++;
+    return route.fulfill({ json: dramatic });
+  });
+  await openLyrics(page);
+  // Q9: first tap plays the line, second tap (on a word) looks it up.
+  await line(page, 0).click();
+  await expect(line(page, 0)).toHaveAttribute('aria-current', 'true');
+  await line(page, 0).getByRole('button', { name: 'dramatic.' }).click();
+
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByRole('heading', { name: 'dramatic' })).toBeVisible();
+  await expect(sheet.getByText('/drəˈmætɪk/')).toBeVisible();
+  await expect(sheet.getByText('Sudden, large and easy to notice.')).toBeVisible();
+  await expect(sheet.getByText('Đồng nghĩa:')).toBeVisible();
+  await expect(sheet.locator('.in-podcast strong')).toHaveText('dramatic.');
+  await expect(page.getByRole('button', { name: 'Phát', exact: true })).toBeAttached(); // paused (Q2)
+
+  await sheet.getByRole('button', { name: 'Xong' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeVisible(); // resumed
+
+  // Offline: the cached word still shows.
+  await page.unroute('https://api.dictionaryapi.dev/**');
+  await page.route('https://api.dictionaryapi.dev/**', (route) => route.abort('internetdisconnected'));
+  await page.getByRole('button', { name: 'Tạm dừng' }).click(); // paused, line 1 stays current
+  await line(page, 0).getByRole('button', { name: 'dramatic.' }).click();
+  await expect(sheet.getByText('Sudden, large and easy to notice.')).toBeVisible();
+  expect(calls).toBe(1);
+
+  // A word never looked up, offline → hint to use iOS "Tra cứu".
+  await sheet.getByRole('button', { name: 'Xong' }).click();
+  await line(page, 0).getByRole('button', { name: 'think' }).click();
+  await expect(sheet.getByText(/Không có mạng/)).toBeVisible();
+});
+
+test('a word the dictionary does not know shows a clear message', async ({ page }) => {
+  await page.route('https://api.dictionaryapi.dev/**', (route) =>
+    route.fulfill({ status: 404, json: { title: 'No Definitions Found' } }),
+  );
+  await openLyrics(page);
+  await line(page, 0).click();
+  await page.getByRole('button', { name: 'Tạm dừng' }).click();
+  await line(page, 0).getByRole('button', { name: 'Most' }).click();
+  await expect(page.getByRole('dialog').getByText(/Từ điển không có từ “most”/)).toBeVisible();
+});

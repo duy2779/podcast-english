@@ -272,3 +272,59 @@ input, textarea, select { font-size: 16px; }
 .repeat-btn.on { background: var(--accent); color: var(--bg); }
 .repeat-btn:disabled { opacity: 0.35; }
 .repeat-btn:active { transform: scale(0.94); }
+/* Phase 7: tap a word in the current line, dictionary sheet */
+.line-text button.w { font: inherit; line-height: inherit; vertical-align: baseline; }
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 20; background: rgba(14, 16, 19, 0.55);
+  display: flex; align-items: flex-end; animation: fade 0.2s ease-out;
+}
+.sheet {
+  width: 100%; max-height: calc(100dvh - var(--safe-top) - 120px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bg); color: var(--text); border-radius: 26px 26px 0 0; outline: none;
+  padding: 10px 22px calc(var(--safe-bottom) + 20px); display: flex; flex-direction: column; gap: 18px;
+  animation: slide-up 0.25s ease-out;
+}
+@keyframes slide-up { from { transform: translateY(100%); } }
+@keyframes fade { from { background: rgba(14, 16, 19, 0); } }
+.sheet-grip { align-self: center; width: 38px; height: 5px; border-radius: 3px; background: #3a3f47; flex-shrink: 0; }
+.sheet-head { display: flex; align-items: flex-start; gap: 12px; }
+.sheet-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sheet-title h2 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.5px; overflow-wrap: anywhere; }
+.sheet-ipa { font-size: 17px; color: var(--text-dim); }
+.selectable { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+.round-btn {
+  width: 48px; height: 48px; border-radius: 24px; background: var(--surface-2); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.round-btn.accent { background: var(--accent); color: var(--bg); }
+.round-btn:active, .replay-btn:active, .done-btn:active { transform: scale(0.94); }
+.in-podcast { background: var(--surface); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.in-podcast-label { font-size: 12px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.6px; }
+.in-podcast p { margin: 0; font-size: 16px; line-height: 1.45; }
+.in-podcast strong { color: var(--accent); }
+.replay-btn {
+  align-self: flex-start; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600;
+  min-height: 36px; padding: 0 12px; border-radius: 18px; background: var(--surface-2);
+}
+.sheet-body { display: flex; flex-direction: column; gap: 14px; }
+.sheet-msg { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-dim); }
+.sheet-msg b { color: var(--text); }
+.meaning { display: flex; flex-direction: column; gap: 10px; }
+.pos {
+  align-self: flex-start; font-size: 13px; font-weight: 600; font-style: italic; color: #c9cdd2;
+  background: var(--surface-2); border-radius: 8px; padding: 3px 9px;
+}
+.meaning ol { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 10px; }
+.meaning li { padding-left: 2px; }
+.meaning li::marker { font-size: 15px; font-weight: 700; color: var(--text-dim); }
+.def { font-size: 16px; line-height: 1.4; }
+.example { margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--text-dim); font-style: italic; }
+.synonyms { font-size: 14px; color: var(--text-dim); }
+.synonyms span { color: var(--text); }
+.sheet-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-hint { font-size: 12px; line-height: 1.4; color: var(--text-dim); }
+.sheet-hint b { color: var(--text); }
+.done-btn {
+  font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 18px; border-radius: 22px;
+  background: var(--text); color: var(--bg); flex-shrink: 0;
+}

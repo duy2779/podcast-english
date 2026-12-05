@@ -15,7 +15,7 @@
 | 5 | Trình phát | ✅ Đã duyệt |
 | 6a | Phụ đề: hiển thị, highlight, tua | ✅ Đã duyệt |
 | 6b | Phụ đề: lặp câu, cỡ chữ (tự cuộn đã làm ở 6a) | ✅ Đã duyệt |
-| 7 | Từ điển | ⏳ Chưa làm |
+| 7 | Từ điển | ✅ Đã duyệt |
 | 7b | Nghĩa tiếng Việt | ⏳ Chưa làm |
 | 8 | Từ đã lưu | ⏳ Chưa làm |
 | 9 | Hoàn thiện | ⏳ Chưa làm |
@@ -35,7 +35,8 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Q5: giữ Import (audio hơn 3 GB, không đóng gói vào app). Phase 3 thêm `--compress`, Phase 4 thêm hướng dẫn chép file sang iPhone.
 - Q6: phụ đề lưu cạnh MP3 trong thư mục audio, import cả hai, app ghép theo tên. Không đóng gói phụ đề, không tải từ cloud. Mới chạy Whisper cho Lesson 01 (Volume 1).
 - Q7: bỏ chỉnh tốc độ phát (luôn 1×).
-- Q8: bỏ mốc thời gian trên dòng phụ đề, chạm dòng để tua. Trước Phase 7 cần chốt cách chạm từ mở từ điển.
+- Q8: bỏ mốc thời gian trên dòng phụ đề, chạm dòng để tua.
+- Q9: chạm 2 bước. Chạm dòng khác thì tua; chạm từ trong dòng đang phát thì mở từ điển.
 
 ## Nhật ký
 
@@ -128,6 +129,17 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Test Playwright WebKit: `playwright.config.ts`, `e2e/lyrics.spec.ts` (4 test: chạm dòng → phát và highlight; lặp câu giữ nguyên dòng, tắt thì sang dòng sau; cỡ chữ đổi và nhớ sau khi tải lại; cuộn tay hiện nút "Về đoạn đang phát"). Lệnh `npm run e2e`. Hai điều phát hiện: (1) WebKit của Playwright trên Windows không phát được audio (lỗi NotSupported với mọi định dạng), nên `e2e/fake-audio.ts` thay audio bằng đồng hồ chạy theo thời gian thật; (2) context thường của Playwright WebKit là chế độ riêng tư, không lưu được Blob vào IndexedDB, nên test dùng profile lưu trên ổ đĩa (`launchPersistentContext`).
 - Việc còn dở: kiểm tra trên iPhone thật (lặp câu nghe có bị hụt đầu/cuối từ không, lặp khi khoá màn hình).
 - Phase 6b đã duyệt và commit 2026-12-05. Việc tiếp theo: Phase 7 (trước đó cần chốt cách chạm từ mở từ điển, Q8).
+
+### 2026-12-05 · Phase 7 (Từ điển)
+- Chốt Q9 (chạm 2 bước), ghi vào PLAN.md mục 9.
+- `src/core/dictionary.ts` + test: `parseEntries` gộp các entry của dictionaryapi.dev thành một thẻ (phiên âm, audio ưu tiên giọng Mỹ, tối đa 3 nghĩa mỗi từ loại, ví dụ, tối đa 6 từ đồng nghĩa); `lookupCandidates` đoán dạng gốc khi không tìm thấy (changes→change, stories→story, running→run, making→make), tối đa 3 lần thử.
+- `src/storage/dictionary.ts` + test: `lookup()` xem cache IndexedDB (store `dictionary`) trước, rồi mới gọi API. Kết quả trả về là `ok` / `notfound` / `offline`. Từ không có trong từ điển cũng được nhớ 30 ngày. `npm test`: 72 test đạt; `tsc` và build đạt.
+- `src/player/engine.ts`: `playRange()` phát một câu rồi tự dừng (nút "Nghe lại câu").
+- `src/screens/TranscriptLine.tsx`, `Lyrics.tsx`: theo Q9, trong dòng đang phát mỗi từ là một nút, chạm vào thì mở từ điển; các dòng khác vẫn chạm để tua.
+- `src/screens/DictSheet.tsx` theo mẫu: bottom sheet gồm từ, IPA, nút 🔊 (audio của API, nếu không có thì dùng giọng đọc iOS), thẻ "Trong podcast" có câu gốc (tô màu từ đã chạm) và nút "Nghe lại câu · m:ss", các nghĩa theo từ loại, ví dụ, đồng nghĩa, dòng gợi ý "Tra cứu", nút Xong. Khi mở thì tạm dừng audio, khi đóng thì phát tiếp (Q2). Nếu đã bấm "Nghe lại câu" thì đóng sheet không tự phát nữa. Khi offline hoặc từ điển không có từ: thông báo dễ hiểu, kèm hướng dẫn nhấn giữ từ → Tra cứu (chữ trong sheet chọn được). Chưa có nút Lưu từ (Phase 8).
+- Test WebKit thêm 2 (tổng 6, đều đạt): chạm từ mở sheet, audio dừng rồi phát tiếp; offline vẫn hiện từ đã tra mà không gọi API lại; từ chưa tra khi offline thì hiện "Không có mạng"; từ điển không có từ thì hiện thông báo. API được giả lập bằng `page.route`. Đã kiểm tra một phản hồi thật của API ("dramatic") đúng định dạng.
+- Việc còn dở: thử trên iPhone (phát âm, Tra cứu khi offline).
+- Phase 7 đã duyệt, commit và push 2026-12-05. Việc tiếp theo: Phase 7b (Nghĩa tiếng Việt).
 
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 

@@ -155,9 +155,17 @@ export function skip(delta: number) {
 
 // --- repeat one line (A-B loop) ---
 let loopTimer = 0;
+/** Pause here once (for "play this sentence again"), or null. */
+let stopAt: number | null = null;
 
 function checkLoop() {
-  if (!state.loop || pendingSeek !== null) return;
+  if (pendingSeek !== null) return;
+  if (stopAt !== null && audio.currentTime >= stopAt) {
+    stopAt = null;
+    audio.pause();
+    return;
+  }
+  if (!state.loop) return;
   const back = loopRestart(state.loop, audio.currentTime);
   if (back !== null) audio.currentTime = back;
 }
@@ -169,7 +177,7 @@ function stopLoopTimer() {
 
 // timeupdate fires only ~4×/s, which would let the next line start; poll faster while looping.
 function syncLoopTimer() {
-  if (state.loop && !audio.paused) {
+  if ((state.loop || stopAt !== null) && !audio.paused) {
     if (!loopTimer) loopTimer = window.setInterval(checkLoop, 50);
   } else stopLoopTimer();
 }
@@ -189,6 +197,14 @@ export function setLoop(range: LoopRange | null) {
   syncLoopTimer();
 }
 
+/** Plays one range (a sentence) once, then pauses. Turns the loop off. */
+export function playRange(range: LoopRange) {
+  setLoop(null);
+  seek(range.start);
+  stopAt = range.end;
+  play();
+}
+
 // --- audio events ---
 audio.addEventListener('loadedmetadata', () => {
   if (Number.isFinite(audio.duration) && audio.duration > 0) set({ duration: audio.duration });
@@ -200,6 +216,7 @@ audio.addEventListener('play', () => {
   syncLoopTimer();
 });
 audio.addEventListener('pause', () => {
+  stopAt = null;
   set({ playing: false, time: audio.currentTime });
   syncLoopTimer();
   savePositionNow();
