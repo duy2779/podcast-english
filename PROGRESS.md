@@ -122,3 +122,7 @@ Khi người dùng gõ **"Chạy Whisper cho <Volume/Lesson>"** (vd. "Chạy Whi
 
 ### 2026-12-04 · Sửa nhỏ sau Phase 4
 - Chặn zoom trên iPhone (chạm 2 lần và dùng 2 ngón): viewport `maximum-scale=1, user-scalable=no`, CSS `touch-action: manipulation`, chặn sự kiện `gesture*` và `touchmove` nhiều ngón trong `main.tsx`. Ô nhập chữ ≥16px để iOS không tự zoom khi gõ. Cỡ chữ phụ đề sẽ chỉnh trong app (Phase 6b).
+
+### 2026-12-05 · Sửa lỗi sau Phase 5: iPhone chỉ phát được khoảng 15 giây
+- Nguyên nhân: cứ 5 giây app lưu vị trí bằng cách ghi lại cả bản ghi tập (kể cả Blob MP3). Trên iOS việc này thay file Blob, nên audio đang phát từ object URL cũ bị dừng khi hết phần đã tải sẵn.
+- Sửa: DB lên v2, thêm store `positions` (id → giây). `savePosition` chỉ ghi vào đó; `getEpisode`/`listEpisodes` ghép vị trí từ store này (nếu chưa có thì dùng `position` cũ trong bản ghi); `deleteEpisode` xoá cả hai. Thêm test chống lỗi tái phát. 53 test đạt.

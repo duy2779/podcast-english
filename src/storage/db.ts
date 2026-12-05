@@ -27,6 +27,9 @@ export interface SavedWord {
 
 interface Schema extends DBSchema {
   episodes: { key: string; value: Episode };
+  /** Listening position per episode id, kept apart so saving it never rewrites the audio Blob
+   *  (on iOS, re-putting the record replaces the Blob file and the playing audio stalls). */
+  positions: { key: string; value: number };
   dictionary: { key: string; value: unknown };
   savedWords: { key: number; value: SavedWord; indexes: { byWord: string; byEpisode: string } };
 }
@@ -35,13 +38,16 @@ const NAME = 'podcast-english';
 let dbPromise: Promise<IDBPDatabase<Schema>> | null = null;
 
 export function db(): Promise<IDBPDatabase<Schema>> {
-  dbPromise ??= openDB<Schema>(NAME, 1, {
-    upgrade(d) {
-      d.createObjectStore('episodes', { keyPath: 'id' });
-      d.createObjectStore('dictionary');
-      const sw = d.createObjectStore('savedWords', { keyPath: 'id', autoIncrement: true });
-      sw.createIndex('byWord', 'word');
-      sw.createIndex('byEpisode', 'episodeId');
+  dbPromise ??= openDB<Schema>(NAME, 2, {
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) {
+        d.createObjectStore('episodes', { keyPath: 'id' });
+        d.createObjectStore('dictionary');
+        const sw = d.createObjectStore('savedWords', { keyPath: 'id', autoIncrement: true });
+        sw.createIndex('byWord', 'word');
+        sw.createIndex('byEpisode', 'episodeId');
+      }
+      if (oldVersion < 2) d.createObjectStore('positions');
     },
   });
   return dbPromise;
@@ -55,12 +61,18 @@ export async function closeDb(): Promise<void> {
 
 /** Episodes, newest first by addedAt then by title. */
 export async function listEpisodes(): Promise<Episode[]> {
-  const all = await (await db()).getAll('episodes');
+  const d = await db();
+  const [all, keys, values] = await Promise.all([d.getAll('episodes'), d.getAllKeys('positions'), d.getAll('positions')]);
+  const pos = new Map(keys.map((k, i) => [k, values[i]]));
+  for (const ep of all) ep.position = pos.get(ep.id) ?? ep.position;
   return all.sort((a, b) => b.addedAt - a.addedAt || a.title.localeCompare(b.title, undefined, { numeric: true }));
 }
 
 export async function getEpisode(id: string): Promise<Episode | undefined> {
-  return (await db()).get('episodes', id);
+  const d = await db();
+  const [ep, position] = await Promise.all([d.get('episodes', id), d.get('positions', id)]);
+  if (ep && position !== undefined) ep.position = position;
+  return ep;
 }
 
 export async function putEpisode(ep: Episode): Promise<void> {
@@ -68,15 +80,12 @@ export async function putEpisode(ep: Episode): Promise<void> {
 }
 
 export async function deleteEpisode(id: string): Promise<void> {
-  await (await db()).delete('episodes', id);
+  const tx = (await db()).transaction(['episodes', 'positions'], 'readwrite');
+  await Promise.all([tx.objectStore('episodes').delete(id), tx.objectStore('positions').delete(id), tx.done]);
 }
 
 export async function savePosition(id: string, position: number): Promise<void> {
-  const d = await db();
-  const tx = d.transaction('episodes', 'readwrite');
-  const ep = await tx.store.get(id);
-  if (ep) await tx.store.put({ ...ep, position });
-  await tx.done;
+  await (await db()).put('positions', position, id);
 }
 
 export async function countSavedWords(): Promise<number> {

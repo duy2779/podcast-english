@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { closeDb, deleteEpisode, getEpisode, listEpisodes, savePosition } from './db';
+import { closeDb, db, deleteEpisode, getEpisode, listEpisodes, savePosition } from './db';
 import { importFiles } from './library';
 
 const json = JSON.stringify({
@@ -53,5 +53,17 @@ describe('importFiles', () => {
     await importFiles([mp3('a.mp3'), mp3('b.mp3')], dur);
     await deleteEpisode('a');
     expect((await listEpisodes()).map((e) => e.id)).toEqual(['b']);
+  });
+
+  it('saves the position without rewriting the episode record (keeps the audio Blob intact on iOS)', async () => {
+    await importFiles([mp3('a.mp3')], dur);
+    await savePosition('a', 12);
+    const raw = await (await db()).get('episodes', 'a');
+    expect(raw!.position).toBe(0);
+    await closeDb();
+    expect((await getEpisode('a'))!.position).toBe(12);
+    expect((await listEpisodes())[0].position).toBe(12);
+    await deleteEpisode('a');
+    expect(await (await db()).get('positions', 'a')).toBeUndefined();
   });
 });
