@@ -16,7 +16,7 @@
 | 6a | Phụ đề: hiển thị, highlight, tua | ✅ Đã duyệt |
 | 6b | Phụ đề: lặp câu, cỡ chữ (tự cuộn đã làm ở 6a) | ✅ Đã duyệt |
 | 7 | Từ điển | ✅ Đã duyệt |
-| 7b | Nghĩa tiếng Việt | ⏳ Chưa làm |
+| 7b | Nghĩa tiếng Việt | ✅ Đã duyệt |
 | 8 | Từ đã lưu | ⏳ Chưa làm |
 | 9 | Hoàn thiện | ⏳ Chưa làm |
 
@@ -37,6 +37,7 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Q7: bỏ chỉnh tốc độ phát (luôn 1×).
 - Q8: bỏ mốc thời gian trên dòng phụ đề, chạm dòng để tua.
 - Q9: chạm 2 bước. Chạm dòng khác thì tua; chạm từ trong dòng đang phát thì mở từ điển.
+- Q10: sheet từ điển có 2 tab (Tiếng Anh, Tiếng Việt), luôn mở tab Tiếng Anh trước (Phase 7b).
 
 ## Nhật ký
 
@@ -148,6 +149,22 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - `src/screens/TrackButtons.tsx`: nút ⏮ / ⏭, bị mờ ở tập đầu và tập cuối. Trình phát: ⏮ −15 ▶︎ +15 ⏭. Phụ đề: ⏮ −15 ▶︎ +15 ⏭ 🔁 (thay chỗ trống bên trái).
 - Màn hình khoá giữ nguyên ±15 giây (nếu đăng ký previous/next track thì iOS sẽ thay mất nút ±15).
 - Test WebKit thêm 1 (tổng 7, đều đạt).
+
+### 2026-12-05 · Phase 7b (Nghĩa tiếng Việt) · bước 1: so sánh nguồn
+- Tải thử 2 nguồn vào thư mục tạm (không đưa vào dự án), kiểm tra trên 308 từ khác nhau của phụ đề Lesson 01:
+  - **OVDP** (sourceforge.net/projects/ovdp, bản StarDict `AnhViet.zip` 13 MB, GPLv2): 387k mục, phủ 93%. Có ví dụ và thành ngữ, nhưng định dạng văn bản lộn xộn, lẫn nghĩa chuyên ngành (vd. "lips" ra tên ngôn ngữ lập trình). Bản gọn (chỉ từ đơn, bỏ chuyên ngành): khoảng 3,3 MB (gzip) nếu bỏ ví dụ, 4,1 MB nếu giữ.
+  - **Wiktionary tiếng Việt** (kaikki.org, phần Tiếng Anh, 110 MB JSONL, CC BY-SA): 119k từ, phủ 91% (thiếu một số từ chức năng như his, new, which, off). Nghĩa phần lớn lấy từ cùng nguồn Hồ Ngọc Đức nên nội dung gần giống OVDP, nhưng đã tách sẵn theo từ loại, không có ví dụ. Bản gọn khoảng 2,6 MB (gzip).
+- Người dùng chọn **Wiktionary tiếng Việt**.
+
+### 2026-12-05 · Phase 7b · bước 2: nhúng và 2 tab
+- `scripts/build-vi-dict.mjs`: chuyển JSONL của kaikki.org thành `public/dict-vi/<a–z>.json` (26 file theo chữ cái đầu, 110.239 từ, 10,1 MB, nén còn 2,4 MB). Chỉ giữ từ đơn, tối đa 5 từ loại × 5 nghĩa; từ chỉ là dạng chia thì lưu tên từ gốc (vd. "kissed" → "kiss"); ưu tiên từ thường hơn danh từ riêng trùng chữ.
+- `src/core/viDict.ts` + test (8 test): `resolveVi` thử dạng gốc (`lookupCandidates`), đi theo liên kết dạng chia tối đa 2 lần, chống vòng lặp. `src/storage/viDict.ts`: `lookupVi` tải file theo chữ cái đầu (nhớ trong bộ nhớ), lỗi tải thì báo `offline`.
+- `vite.config.ts`: service worker precache cả `dict-vi/*.json` (precache 46 file, 10,1 MB).
+- `src/screens/DictSheet.tsx`: 2 tab "Tiếng Anh" / "Tiếng Việt" (`role=tab`) nằm dưới thẻ "Trong podcast"; luôn mở tab Tiếng Anh (Q10). Tab Tiếng Việt: các nghĩa theo từ loại, "Dạng gốc: …" khi tra theo từ gốc, dòng nguồn CC BY-SA; từ không có thì thông báo kèm hướng dẫn "Tra cứu"; chưa tải được dữ liệu thì báo cần mở app khi có mạng.
+- README: mục "Từ điển Anh–Việt (offline)". `npm test`: 83 test đạt; `tsc`, build đạt; Playwright WebKit 8 test đạt (thêm 1 test cho 2 tab).
+- Việc còn dở: kiểm tra trên iPhone (20 từ thật, offline, dung lượng).
+- Sửa (góp ý trên iPhone): sheet từ điển mở ở khoảng 30% rồi mới giãn lên 80% khi có nghĩa. `.sheet` đổi `max-height` thành `height` cố định, nên mở ra là đủ cao ngay và không nhảy khi đổi tab. Đã đo: chiều cao lúc "Đang tra…" và sau khi có nghĩa bằng nhau.
+- Phase 7b đã duyệt, commit và push 2026-12-05. Việc tiếp theo: Phase 8 (Từ đã lưu).
 
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 

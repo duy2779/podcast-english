@@ -6,11 +6,21 @@ import { formatDuration } from '../core/format';
 import { loopRange } from '../core/repeat';
 import { getState, pause, play, playRange } from '../player/engine';
 import { type Lookup, lookup } from '../storage/dictionary';
+import { type ViLookup, lookupVi } from '../storage/viDict';
 
-/** Dictionary bottom sheet. Pauses the audio while open and resumes on close (Q2). */
+const LOOKUP_HINT = (
+  <>
+    Nhấn giữ vào từ ở trên → <b>Tra cứu</b> để dùng từ điển của iPhone.
+  </>
+);
+
+/** Dictionary bottom sheet. Pauses the audio while open and resumes on close (Q2).
+ *  Two tabs, English and Vietnamese meanings; always opens on English (Q10). */
 export function DictSheet({ seg, wordIndex, onClose }: { seg: Segment; wordIndex: number; onClose: () => void }) {
   const word = normalizeWord(seg.words[wordIndex].w);
   const [result, setResult] = useState<Lookup | null>(null);
+  const [vi, setVi] = useState<ViLookup | null>(null);
+  const [tab, setTab] = useState<'en' | 'vi'>('en');
   const wasPlaying = useRef(getState().playing);
   const sheet = useRef<HTMLDivElement>(null);
 
@@ -25,7 +35,9 @@ export function DictSheet({ seg, wordIndex, onClose }: { seg: Segment; wordIndex
   useEffect(() => {
     let live = true;
     setResult(null);
+    setVi(null);
     lookup(word).then((r) => live && setResult(r));
+    lookupVi(word).then((r) => live && setVi(r));
     return () => {
       live = false;
     };
@@ -81,7 +93,31 @@ export function DictSheet({ seg, wordIndex, onClose }: { seg: Segment; wordIndex
           </button>
         </div>
 
-        <div class="sheet-body" aria-live="polite">
+        <div class="dict-tabs" role="tablist" aria-label="Ngôn ngữ của nghĩa">
+          {(
+            [
+              ['en', 'Tiếng Anh'],
+              ['vi', 'Tiếng Việt'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls="dict-panel"
+              class={tab === id ? 'on' : ''}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'vi' ? (
+          <ViPanel word={word} vi={vi} />
+        ) : (
+        <div class="sheet-body" id="dict-panel" role="tabpanel" aria-labelledby="tab-en" aria-live="polite">
           {!result && <p class="sheet-msg">Đang tra…</p>}
           {result?.kind === 'notfound' && (
             <p class="sheet-msg">
@@ -112,6 +148,7 @@ export function DictSheet({ seg, wordIndex, onClose }: { seg: Segment; wordIndex
             </div>
           )}
         </div>
+        )}
 
         <div class="sheet-foot">
           <div class="sheet-hint">
@@ -122,6 +159,43 @@ export function DictSheet({ seg, wordIndex, onClose }: { seg: Segment; wordIndex
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ViPanel({ word, vi }: { word: string; vi: ViLookup | null }) {
+  const entry = vi?.kind === 'ok' ? vi.entry : null;
+  return (
+    <div class="sheet-body" id="dict-panel" role="tabpanel" aria-labelledby="tab-vi" aria-live="polite">
+      {!vi && <p class="sheet-msg">Đang tra…</p>}
+      {vi?.kind === 'notfound' && (
+        <p class="sheet-msg">
+          Từ điển Anh–Việt chưa có từ “{word}”. {LOOKUP_HINT}
+        </p>
+      )}
+      {vi?.kind === 'offline' && (
+        <p class="sheet-msg">
+          Chưa tải xong từ điển tiếng Việt. Mở app khi có mạng một lần để tải về. {LOOKUP_HINT}
+        </p>
+      )}
+      {entry && entry.word !== word && (
+        <p class="sheet-msg">
+          Dạng gốc: <b>{entry.word}</b>
+        </p>
+      )}
+      {entry?.senses.map(([pos, meanings]) => (
+        <section class="meaning" key={pos}>
+          {pos && <span class="pos">{pos}</span>}
+          <ol>
+            {meanings.map((m, i) => (
+              <li key={i}>
+                <div class="def selectable">{m}</div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+      {entry && <p class="vi-source">Nguồn: Wiktionary tiếng Việt (CC BY-SA)</p>}
     </div>
   );
 }

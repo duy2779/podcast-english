@@ -91,3 +91,13 @@ Audio được lưu trong app (IndexedDB), nên sau khi import có thể xoá b�
 - `src/storage/`: IndexedDB (`db.ts`) và import file (`library.ts`).
 - `scripts/gen-icons.mjs`: sinh icon tạm (`npm run icons`).
 - Kế hoạch: `PLAN.md`. Tiến độ: `PROGRESS.md`.
+
+## Từ điển Anh–Việt (offline)
+
+Nghĩa tiếng Việt lấy từ phần Tiếng Anh của Wiktionary tiếng Việt (dữ liệu của kaikki.org, giấy phép CC BY-SA). Các file đã tạo sẵn nằm trong `public/dict-vi/` (26 file, khoảng 10 MB, 2,4 MB khi nén). Service worker tải chúng một lần rồi dùng offline.
+
+Tạo lại (khi muốn cập nhật dữ liệu): tải file JSONL ở https://kaikki.org/viwiktionary/Ti%E1%BA%BFng%20Anh/kaikki.org-dictionary-Ti%E1%BA%BFngAnh.jsonl rồi chạy:
+
+```powershell
+node scripts/build-vi-dict.mjs "<đường dẫn file .jsonl>"
+```

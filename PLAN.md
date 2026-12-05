@@ -187,8 +187,8 @@ Cỡ phase: **S** = nhỏ (khoảng nửa phiên), **M** = vừa (khoảng 1 phi
 - Bạn kiểm tra: chạm từ ra đúng nghĩa; tra lại cùng từ khi offline vẫn hiện; từ không có trong từ điển thì hiện thông báo dễ hiểu.
 
 **Phase 7b · Nghĩa tiếng Việt** (M)
-- Làm: tìm và so sánh các nguồn từ điển Anh–Việt mở, dùng được offline. Ứng viên: dữ liệu của Free Vietnamese Dictionary Project (OVDP), và phần dịch tiếng Việt trong Wiktionary. Kiểm tra giấy phép, dung lượng, chất lượng, rồi chuyển thành file gọn nhúng vào app (tải một lần, dùng offline). Hiện nghĩa tiếng Việt ở đầu sheet từ điển, phía trên định nghĩa Anh–Anh.
-- Bạn kiểm tra: tra khoảng 20 từ trong podcast thật, nghĩa tiếng Việt đúng và dễ hiểu; tra được khi offline; app không nặng quá mức.
+- Làm: tìm và so sánh các nguồn từ điển Anh–Việt mở, dùng được offline. Ứng viên: dữ liệu của Free Vietnamese Dictionary Project (OVDP), và phần dịch tiếng Việt trong Wiktionary. Kiểm tra giấy phép, dung lượng, chất lượng, rồi chuyển thành file gọn nhúng vào app (tải một lần, dùng offline). Sheet từ điển có **2 tab: "Tiếng Anh" và "Tiếng Việt"** (Q10). Mỗi lần mở sheet luôn mở tab Tiếng Anh trước (không nhớ tab đã chọn lần trước). Phần trên cùng (từ, IPA, nút 🔊) và thẻ "Trong podcast" dùng chung cho cả 2 tab, chỉ phần nghĩa đổi theo tab. Tab Tiếng Việt: các nghĩa tiếng Việt theo từ loại; từ không có trong từ điển Anh–Việt thì hiện thông báo dễ hiểu kèm hướng dẫn "Tra cứu".
+- Bạn kiểm tra: mở sheet luôn thấy tab Tiếng Anh trước; chuyển sang tab Tiếng Việt xem được nghĩa; tra khoảng 20 từ trong podcast thật, nghĩa tiếng Việt đúng và dễ hiểu; tra được khi offline; app không nặng quá mức.
 - Claude báo cáo các nguồn tìm được và chờ bạn chọn **trước khi** nhúng.
 
 **Phase 8 · Từ đã lưu** (S)
@@ -230,3 +230,4 @@ Các quyết định Q1–Q4 đã chốt ở mục 9.
 - **Q7 (2026-12-05):** **bỏ chỉnh tốc độ phát** (nghe nhanh/chậm), người dùng không cần. Audio luôn phát ở 1×. Phase 6b cũng không có nút tốc độ.
 - **Q8 (2026-12-05):** **bỏ mốc thời gian** trên từng dòng phụ đề (thay Q1). Chạm vào dòng thì tua tới dòng đó. Cách chạm từ đã chốt ở Q9.
 - **Q9 (2026-12-05):** **chạm 2 bước**. Chạm dòng khác: tua tới dòng đó. Chạm một từ trong dòng **đang phát**: mở từ điển. Tra từ ở dòng khác thì chạm 2 lần (lần 1 tua, lần 2 tra).
+- **Q10 (2026-12-05):** sheet từ điển có **2 tab: Tiếng Anh và Tiếng Việt**, mỗi lần mở luôn mở tab **Tiếng Anh** trước (thay cách cũ là hiện nghĩa Việt ở đầu sheet).

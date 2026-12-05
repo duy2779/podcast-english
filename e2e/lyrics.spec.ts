@@ -149,6 +149,36 @@ test('tap a word in the current line opens the dictionary, pausing then resuming
   await expect(sheet.getByText(/Không có mạng/)).toBeVisible();
 });
 
+test('dictionary has English / Vietnamese tabs and always opens on English', async ({ page }) => {
+  await page.route('https://api.dictionaryapi.dev/**', (route) => route.fulfill({ json: dramatic }));
+  await openLyrics(page);
+  await line(page, 0).click();
+  await page.getByRole('button', { name: 'Tạm dừng' }).click();
+  const word = line(page, 0).getByRole('button', { name: 'dramatic.' });
+  const sheet = page.getByRole('dialog');
+  await word.click();
+  await expect(sheet.getByRole('tab', { name: 'Tiếng Anh' })).toHaveAttribute('aria-selected', 'true');
+  await expect(sheet.getByText('Sudden, large and easy to notice.')).toBeVisible();
+
+  await sheet.getByRole('tab', { name: 'Tiếng Việt' }).click();
+  await expect(sheet.getByText('Tính từ')).toBeVisible();
+  await expect(sheet.getByText(/^Kịch, như kịch/)).toBeVisible();
+  await expect(sheet.getByText('Sudden, large and easy to notice.')).toBeHidden();
+  await expect(sheet.locator('.in-podcast strong')).toHaveText('dramatic.'); // shared part stays
+
+  // Reopening always starts on English.
+  await sheet.getByRole('button', { name: 'Xong' }).click();
+  await word.click();
+  await expect(sheet.getByRole('tab', { name: 'Tiếng Anh' })).toHaveAttribute('aria-selected', 'true'); // Q10
+
+  // Offline before the data was cached → clear message.
+  await sheet.getByRole('button', { name: 'Xong' }).click();
+  await page.route('**/dict-vi/**', (route) => route.abort('internetdisconnected'));
+  await line(page, 0).getByRole('button', { name: 'think' }).click();
+  await sheet.getByRole('tab', { name: 'Tiếng Việt' }).click();
+  await expect(sheet.getByText(/Chưa tải xong từ điển tiếng Việt/)).toBeVisible();
+});
+
 test('a word the dictionary does not know shows a clear message', async ({ page }) => {
   await page.route('https://api.dictionaryapi.dev/**', (route) =>
     route.fulfill({ status: 404, json: { title: 'No Definitions Found' } }),

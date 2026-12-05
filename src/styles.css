@@ -278,7 +278,9 @@ input, textarea, select { font-size: 16px; }
   display: flex; align-items: flex-end; animation: fade 0.2s ease-out;
 }
 .sheet {
-  width: 100%; max-height: calc(100dvh - var(--safe-top) - 120px); overflow-y: auto; overscroll-behavior: contain;
+  /* Fixed height (not max-height): the sheet opens at full size right away instead of growing
+     when the meanings arrive, and does not jump when switching tabs. */
+  width: 100%; height: calc(100dvh - var(--safe-top) - 120px); overflow-y: auto; overscroll-behavior: contain;
   background: var(--bg); color: var(--text); border-radius: 26px 26px 0 0; outline: none;
   padding: 10px 22px calc(var(--safe-bottom) + 20px); display: flex; flex-direction: column; gap: 18px;
   animation: slide-up 0.25s ease-out;
@@ -305,6 +307,13 @@ input, textarea, select { font-size: 16px; }
   align-self: flex-start; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600;
   min-height: 36px; padding: 0 12px; border-radius: 18px; background: var(--surface-2);
 }
+/* Phase 7b: English / Vietnamese tabs */
+.dict-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface); }
+.dict-tabs button {
+  flex: 1; min-height: 40px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--text-dim);
+}
+.dict-tabs button.on { background: var(--surface-2); color: var(--text); }
+.vi-source { margin: 0; font-size: 12px; color: var(--text-dim); }
 .sheet-body { display: flex; flex-direction: column; gap: 14px; }
 .sheet-msg { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-dim); }
 .sheet-msg b { color: var(--text); }

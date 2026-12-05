@@ -29,7 +29,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // dict-vi/*.json: offline English→Vietnamese dictionary (Phase 7b, ~10 MB, ~2.4 MB gzipped).
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'dict-vi/*.json'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
       },
     }),
