@@ -105,7 +105,7 @@ File `<tên-podcast>.json` đặt cạnh file `.mp3` cùng tên:
 - Trong dòng đang phát: các từ đã đọc màu trắng, **từ đang đọc có nền màu nhấn**, các từ chưa đọc mờ hơn.
 - Dòng đang phát luôn được cuộn tới khoảng 1/3 chiều cao màn hình. Highlight cập nhật theo `requestAnimationFrame`, vì sự kiện `timeupdate` chỉ khoảng 4 lần/giây nên highlight từ sẽ bị giật.
 - Khi người dùng tự cuộn, tạm dừng tự động cuộn và hiện nút **"↓ Về đoạn đang phát"**.
-- **Chạm vào từ thì mở từ điển, chạm vào mốc thời gian nhỏ phía trên dòng thì nhảy audio tới dòng đó** (xem câu hỏi Q1).
+- Không hiện mốc thời gian trên từng dòng (Q8). **Chạm vào một dòng thì nhảy audio tới dòng đó.** Chạm từ để mở từ điển (Phase 7) cần chốt lại cách phân biệt với chạm dòng (Q8).
 - Thanh điều khiển gọn ở cuối màn hình: tua, play/pause, nút **lặp lại câu** (A-B một dòng, hữu ích để luyện nghe).
 
 ### 5.4 Từ điển (bottom sheet)
@@ -179,7 +179,7 @@ Cỡ phase: **S** = nhỏ (khoảng nửa phiên), **M** = vừa (khoảng 1 phi
 
 **Phase 6 · Phụ đề đồng bộ** (L ✂️, cần chốt Q1 trước)
 - **6a:** hiển thị phụ đề, highlight dòng và từ theo `requestAnimationFrame`, chạm mốc thời gian để tua, khung xem trước phụ đề ở màn Trình phát.
-- **6b:** tự cuộn dòng đang phát lên khoảng 1/3 màn hình, tạm dừng tự cuộn khi bạn tự cuộn kèm nút "Về đoạn đang phát", nút lặp lại câu, chỉnh cỡ chữ.
+- **6b:** nút lặp lại câu, chỉnh cỡ chữ, test Playwright WebKit. (Tự cuộn và nút "Về đoạn đang phát" đã làm sớm ở 6a theo yêu cầu.)
 - Bạn kiểm tra (trên iPhone, dùng phụ đề thật từ Phase 3): highlight khớp tiếng nói, không giật, cuộn mượt, tua đúng chỗ. Ngoài ra có test Playwright WebKit.
 
 **Phase 7 · Từ điển** (M, cần chốt Q2, Q3 trước)
@@ -228,3 +228,4 @@ Các quyết định Q1–Q4 đã chốt ở mục 9.
 - **Q5 (2026-12-04):** **giữ Import**, không đóng gói MP3 vào app. Tổng audio hơn 3 GB, vượt giới hạn khoảng 1 GB của GitHub Pages. Import một lần cả thư mục từ app Files. App đăng công khai được (không kèm MP3).
 - **Q6 (2026-12-04):** phụ đề tạo bằng Whisper **lưu cạnh file MP3** trong thư mục audio của người dùng (mỗi MP3 một file `.json` cùng tên). Khi dùng, import cả MP3 lẫn phụ đề của một lesson cùng lúc, app tự ghép theo tên (đã có ở Phase 4). **Không** đóng gói phụ đề lên GitHub, **không** tải audio từ cloud. Hiện chỉ chạy Whisper cho Volume 1 / Lesson 01; các lesson khác người dùng quyết định sau khi app xong.
 - **Q7 (2026-12-05):** **bỏ chỉnh tốc độ phát** (nghe nhanh/chậm), người dùng không cần. Audio luôn phát ở 1×. Phase 6b cũng không có nút tốc độ.
+- **Q8 (2026-12-05):** **bỏ mốc thời gian** trên từng dòng phụ đề (thay Q1). Chạm vào dòng thì tua tới dòng đó. Trước Phase 7 cần chốt: chạm từ mở từ điển thế nào để không lẫn với chạm dòng để tua.

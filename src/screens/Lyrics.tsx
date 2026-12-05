@@ -14,21 +14,37 @@ export function Lyrics() {
   const segs = p.transcript?.segments;
   const pos = usePosition(segs);
   const list = useRef<HTMLOListElement>(null);
-  const scrolled = useRef(false);
+  const [follow, setFollow] = useState(true);
 
   useEffect(() => {
     if (wanted) load(wanted).then((ok) => setMissing(!ok));
   }, [wanted]);
 
-  // Show the current line when the screen opens (continuous auto-scroll comes in Phase 6b).
+  // Keep the current line about 1/3 down the screen.
+  const first = useRef(true);
   useEffect(() => {
-    if (scrolled.current || pos.segment < 0 || !list.current) return;
-    scrolled.current = true;
-    list.current.children[pos.segment]?.scrollIntoView({ block: 'center' });
-  }, [pos.segment]);
+    if (!follow || pos.segment < 0 || !list.current) return;
+    const el = list.current.children[pos.segment] as HTMLElement | undefined;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + scrollY - innerHeight / 3;
+    scrollTo({ top: Math.max(0, top), behavior: first.current ? 'auto' : 'smooth' });
+    first.current = false;
+  }, [pos.segment, follow, !!segs]);
+
+  // A finger or wheel scroll pauses auto-scroll (our own scrollTo fires neither event).
+  useEffect(() => {
+    const stop = () => setFollow(false);
+    addEventListener('touchmove', stop, { passive: true });
+    addEventListener('wheel', stop, { passive: true });
+    return () => {
+      removeEventListener('touchmove', stop);
+      removeEventListener('wheel', stop);
+    };
+  }, []);
 
   const jump = (t: number) => {
     seek(t);
+    setFollow(true);
     if (!p.playing) play();
   };
 
@@ -59,12 +75,10 @@ export function Lyrics() {
           {segs.map((seg, i) => {
             const state = lineState(i, pos.segment);
             return (
-              <li key={i} class="line">
-                <button class={`stamp${state === 'current' ? ' now' : ''}`} onClick={() => jump(seg.start)} aria-label={`Nghe từ ${formatDuration(seg.start)}`}>
-                  {formatDuration(seg.start)}
-                  {state === 'current' && ' · đang phát'}
+              <li key={i}>
+                <button class="line" onClick={() => jump(seg.start)} aria-current={state === 'current' ? 'true' : undefined}>
+                  <LineText seg={seg} state={state} word={state === 'current' ? pos.word : -1} />
                 </button>
-                <LineText seg={seg} state={state} word={state === 'current' ? pos.word : -1} />
               </li>
             );
           })}
@@ -73,6 +87,11 @@ export function Lyrics() {
 
       {ready && (
         <div class="lyrics-dock">
+          {!follow && !!segs?.length && (
+            <button class="follow-btn" onClick={() => setFollow(true)}>
+              ↓ Về đoạn đang phát
+            </button>
+          )}
           <div class="dock-bar" aria-hidden="true">
             <span style={{ width: `${pct}%` }} />
           </div>

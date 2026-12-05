@@ -217,15 +217,11 @@ input, textarea, select { font-size: 16px; }
 .lyrics-empty { margin: 24px; color: var(--text-blue); font-size: 16px; line-height: 1.5; }
 .lines {
   list-style: none; margin: 0; padding: 10px 24px calc(var(--safe-bottom) + 200px);
-  display: flex; flex-direction: column; gap: 22px;
+  display: flex; flex-direction: column; gap: 18px;
 }
-.line { display: flex; flex-direction: column; gap: 4px; }
-.stamp {
-  align-self: flex-start; min-height: 32px; padding: 4px 12px 4px 0;
-  font-size: 12px; font-weight: 600; color: var(--text-blue); font-variant-numeric: tabular-nums;
-}
-.stamp.now { color: var(--accent); }
-.line-text { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.3; color: #fff; }
+.line { display: block; width: 100%; text-align: left; padding: 4px 0; border-radius: 12px; }
+.line:active { background: rgba(255, 255, 255, 0.06); }
+.line-text { display: block; margin: 0; font-size: 26px; font-weight: 700; line-height: 1.3; color: #fff; }
 .line-text.past { color: rgba(255, 255, 255, 0.55); }
 .line-text.future { color: rgba(255, 255, 255, 0.6); }
 .line-text.current { font-weight: 800; }
@@ -251,3 +247,8 @@ input, textarea, select { font-size: 16px; }
 .preview-lines { display: flex; flex-direction: column; gap: 8px; }
 .preview-lines .line-text { font-size: 19px; }
 .preview-lines .line-text .w.now { border-radius: 6px; padding: 0 4px; margin: 0 -4px; }
+.follow-btn {
+  align-self: center; margin-bottom: 10px; min-height: 40px; padding: 0 16px; border-radius: 20px;
+  background: #fff; color: var(--card-blue); font-size: 14px; font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}

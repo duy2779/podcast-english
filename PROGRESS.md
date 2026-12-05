@@ -14,7 +14,7 @@
 | 4 | Import + Thư viện + lưu trữ | ✅ Đã duyệt |
 | 5 | Trình phát | ✅ Đã duyệt |
 | 6a | Phụ đề: hiển thị, highlight, tua | 👀 Chờ duyệt |
-| 6b | Phụ đề: tự cuộn, lặp câu, cỡ chữ | ⏳ Chưa làm |
+| 6b | Phụ đề: lặp câu, cỡ chữ (tự cuộn đã làm ở 6a) | ⏳ Chưa làm |
 | 7 | Từ điển | ⏳ Chưa làm |
 | 7b | Nghĩa tiếng Việt | ⏳ Chưa làm |
 | 8 | Từ đã lưu | ⏳ Chưa làm |
@@ -35,6 +35,7 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Q5: giữ Import (audio hơn 3 GB, không đóng gói vào app). Phase 3 thêm `--compress`, Phase 4 thêm hướng dẫn chép file sang iPhone.
 - Q6: phụ đề lưu cạnh MP3 trong thư mục audio, import cả hai, app ghép theo tên. Không đóng gói phụ đề, không tải từ cloud. Mới chạy Whisper cho Lesson 01 (Volume 1).
 - Q7: bỏ chỉnh tốc độ phát (luôn 1×).
+- Q8: bỏ mốc thời gian trên dòng phụ đề, chạm dòng để tua. Trước Phase 7 cần chốt cách chạm từ mở từ điển.
 
 ## Nhật ký
 
@@ -112,6 +113,12 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Trình phát: thẻ Phụ đề hiện 3 dòng quanh vị trí đang phát, có highlight từ; chạm để mở toàn màn hình.
 - Đã thử trên trình duyệt (khung iPhone) với phụ đề thật Lesson 01 (101a): highlight dòng và từ chạy theo audio, chạm mốc 0:51 tua đúng, thẻ xem trước đúng. Không lỗi console.
 - Việc còn dở: test Playwright WebKit dời sang Phase 6b (khi có tự cuộn, để test cả luồng một lần).
+
+### 2026-12-05 · Sửa sau 6a (theo góp ý trên iPhone)
+- Bỏ mốc thời gian trên từng dòng (Q8). Cả dòng là một nút: chạm thì tua tới dòng đó và phát.
+- Làm sớm phần tự cuộn của 6b: dòng đang phát luôn được cuộn tới khoảng 1/3 màn hình (`scrollTo` mượt). Khi vuốt/cuộn tay (`touchmove`, `wheel`) thì tạm dừng tự cuộn và hiện nút "↓ Về đoạn đang phát" ở trên thanh điều khiển; bấm nút hoặc chạm một dòng thì tự cuộn lại.
+- Đã thử trên trình duyệt: dòng đang phát nằm ở 270/812 px khi đang phát, cuộn tay hiện nút, bấm nút quay lại đúng chỗ. Không lỗi console.
+- Phase 6b còn: lặp câu, cỡ chữ, test Playwright WebKit.
 
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 
