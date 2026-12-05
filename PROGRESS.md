@@ -141,6 +141,14 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Việc còn dở: thử trên iPhone (phát âm, Tra cứu khi offline).
 - Phase 7 đã duyệt, commit và push 2026-12-05. Việc tiếp theo: Phase 7b (Nghĩa tiếng Việt).
 
+### 2026-12-05 · Thêm nút tập trước / tập sau (theo yêu cầu)
+- Người dùng chọn nhảy theo **tập** (không phải theo câu), đặt ở cả Trình phát và Phụ đề.
+- `src/core/playlist.ts` + test: `adjacentIds` xếp tập theo tên, số theo thứ tự tự nhiên (101a → 101b → … → 102a). 75 test đạt.
+- `src/player/useAdjacent.ts`: `useAdjacent(id)` và `goToEpisode()`: nạp tập mới, đổi `?id=` trên URL (`location.replace`, không thêm vào lịch sử), đang phát thì phát tiếp. Tập mới nghe tiếp từ vị trí đã lưu của nó.
+- `src/screens/TrackButtons.tsx`: nút ⏮ / ⏭, bị mờ ở tập đầu và tập cuối. Trình phát: ⏮ −15 ▶︎ +15 ⏭. Phụ đề: ⏮ −15 ▶︎ +15 ⏭ 🔁 (thay chỗ trống bên trái).
+- Màn hình khoá giữ nguyên ±15 giây (nếu đăng ký previous/next track thì iOS sẽ thay mất nút ±15).
+- Test WebKit thêm 1 (tổng 7, đều đạt).
+
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 
 Khi người dùng gõ **"Chạy Whisper cho <Volume/Lesson>"** (vd. "Chạy Whisper cho Volume 1 Lesson 02–10"), làm như sau, không hỏi lại:

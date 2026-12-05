@@ -8,6 +8,7 @@ import { usePosition } from '../player/usePosition';
 import { LineText, lineState } from './TranscriptLine';
 import { PauseIcon, PlayIcon } from './ui';
 import { DictSheet } from './DictSheet';
+import { TrackButton } from './TrackButtons';
 import { normalizeWord } from '../core/words';
 
 const SIZE_KEY = 'pe.lyricSize';
@@ -158,7 +159,7 @@ export function Lyrics() {
             <span>-{formatDuration(Math.max(0, p.duration - p.time))}</span>
           </div>
           <div class="controls dock-controls">
-            <span class="dock-spacer" aria-hidden="true" />
+            <TrackButton dir="prev" id={p.id} route="lyrics" size={22} />
             <button class="skip" onClick={() => skip(-SKIP_SECONDS)} aria-label="Lùi 15 giây">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /></svg>
               <span>15</span>
@@ -170,6 +171,7 @@ export function Lyrics() {
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7" /><path d="M20 4v4h-4" /></svg>
               <span>15</span>
             </button>
+            <TrackButton dir="next" id={p.id} route="lyrics" size={22} />
             <button
               class={`repeat-btn${p.loop ? ' on' : ''}`}
               onClick={toggleRepeat}

@@ -264,7 +264,6 @@ input, textarea, select { font-size: 16px; }
 .size-panel button:disabled { opacity: 0.35; }
 .size-value { min-width: 28px; text-align: center; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dock-controls { justify-content: space-between; gap: 0; }
-.dock-spacer { width: 52px; }
 .repeat-btn {
   width: 52px; height: 44px; border-radius: 22px; background: rgba(255, 255, 255, 0.14);
   display: flex; align-items: center; justify-content: center;
@@ -328,3 +327,9 @@ input, textarea, select { font-size: 16px; }
   font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 18px; border-radius: 22px;
   background: var(--text); color: var(--bg); flex-shrink: 0;
 }
+/* Previous / next episode */
+.track-btn { width: 44px; height: 48px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.track-btn:disabled { opacity: 0.3; }
+.track-btn:active:not(:disabled) { transform: scale(0.94); }
+.player-controls { gap: 20px; }
+.dock-controls .skip { width: 46px; }

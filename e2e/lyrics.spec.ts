@@ -159,3 +159,33 @@ test('a word the dictionary does not know shows a clear message', async ({ page 
   await line(page, 0).getByRole('button', { name: 'Most' }).click();
   await expect(page.getByRole('dialog').getByText(/Từ điển không có từ “most”/)).toBeVisible();
 });
+
+test('previous / next episode buttons switch episodes and keep playing', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('input[type=file]').setInputFiles([
+    { name: 'Lesson 1a.wav', mimeType: 'audio/wav', buffer: silentWav(40) },
+    { name: 'Lesson 1b.wav', mimeType: 'audio/wav', buffer: silentWav(40) },
+    { name: 'Lesson 1a.json', mimeType: 'application/json', buffer: transcript },
+  ]);
+  await page.locator('a.ep', { hasText: 'Lesson 1a' }).click();
+  const prev = page.getByRole('button', { name: 'Tập trước' });
+  const next = page.getByRole('button', { name: 'Tập sau' });
+  await expect(page.locator('.np-title')).toHaveText('Lesson 1a');
+  await expect(prev).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Phát', exact: true }).click();
+  await next.click();
+  await expect(page.locator('.np-title')).toHaveText('Lesson 1b');
+  await expect(page).toHaveURL(/id=lesson%201b/);
+  await expect(next).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeVisible();
+
+  // Same buttons on the lyrics screen.
+  await prev.click();
+  await expect(page.locator('.np-title')).toHaveText('Lesson 1a');
+  await page.getByText('Mở toàn màn hình').click();
+  await expect(page.locator('.lines .line')).toHaveCount(5);
+  await page.getByRole('button', { name: 'Tập sau' }).click();
+  await expect(page.locator('.lyrics-heading h1')).toHaveText('Lesson 1b');
+  await expect(page.getByText(/chưa có phụ đề/)).toBeVisible();
+});

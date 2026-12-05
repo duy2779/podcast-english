@@ -7,6 +7,7 @@ import { previewWindow } from '../core/sync';
 import { usePosition } from '../player/usePosition';
 import { LineText, lineState } from './TranscriptLine';
 import { PauseIcon, PlayIcon, Placeholder } from './ui';
+import { TrackButton } from './TrackButtons';
 
 export function Player() {
   const p = usePlayer();
@@ -73,7 +74,8 @@ export function Player() {
             </div>
           </div>
 
-          <div class="controls">
+          <div class="controls player-controls">
+            <TrackButton dir="prev" id={p.id} route="player" />
             <button class="skip" onClick={() => skip(-SKIP_SECONDS)} aria-label="Lùi 15 giây">
               <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /></svg>
               <span>15</span>
@@ -85,6 +87,7 @@ export function Player() {
               <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7" /><path d="M20 4v4h-4" /></svg>
               <span>15</span>
             </button>
+            <TrackButton dir="next" id={p.id} route="player" />
           </div>
 
           <a class="lyrics-card" href={`${href('lyrics')}?id=${encodeURIComponent(p.id ?? '')}`}>
