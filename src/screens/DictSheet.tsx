@@ -2,10 +2,8 @@ import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Segment } from '../core/transcript';
 import { normalizeWord } from '../core/words';
-import { formatDuration } from '../core/format';
-import { loopRange } from '../core/repeat';
 import { pickEnglishVoice } from '../core/speech';
-import { getState, pause, play, playSentence } from '../player/engine';
+import { getState, pause, play } from '../player/engine';
 import type { SavedWord } from '../storage/db';
 import { findSaved, removeSaved, saveWord } from '../storage/savedWords';
 import { type Lookup, lookup } from '../storage/dictionary';
@@ -39,7 +37,6 @@ export function DictSheet({
   const [vi, setVi] = useState<ViLookup | null>(null);
   const [tab, setTab] = useState<'en' | 'vi'>('en');
   const [saved, setSaved] = useState<SavedWord | null>(null);
-  const [gone, setGone] = useState(false);
   const wasPlaying = useRef(getState().playing);
   const sheet = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -83,11 +80,6 @@ export function DictSheet({
     }
     if (synth.speaking || synth.pending) synth.cancel();
     synth.speak(u);
-  };
-
-  const replay = () => {
-    wasPlaying.current = false; // closing after a replay should not start playing again
-    playSentence(episodeId, loopRange(seg)).then((ok) => setGone(!ok));
   };
 
   const toggleSave = async () => {
@@ -147,11 +139,6 @@ export function DictSheet({
               </Fragment>
             ))}
           </p>
-          <button class="replay-btn" onClick={replay}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
-            Nghe lại câu · {formatDuration(seg.start)}
-          </button>
-          {gone && <p class="sheet-msg">Tập này đã bị xoá khỏi thư viện, không nghe lại được.</p>}
         </div>
 
         <div class="dict-tabs" role="tablist" aria-label="Ngôn ngữ của nghĩa">

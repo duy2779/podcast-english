@@ -206,13 +206,6 @@ export function playRange(range: LoopRange) {
   play();
 }
 
-/** Plays one sentence of any episode (loads it first). Returns false when the episode is gone. */
-export async function playSentence(id: string, range: LoopRange): Promise<boolean> {
-  if (!(await load(id))) return false;
-  playRange(range);
-  return true;
-}
-
 // --- audio events ---
 audio.addEventListener('loadedmetadata', () => {
   if (Number.isFinite(audio.duration) && audio.duration > 0) set({ duration: audio.duration });

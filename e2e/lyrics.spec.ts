@@ -281,7 +281,7 @@ test('previous restarts the episode first; previous / next start episodes from t
   await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeVisible();
 });
 
-test('save words, find them, replay the sentence and delete', async ({ page }) => {
+test('save words, find them and delete', async ({ page }) => {
   await page.route('https://api.dictionaryapi.dev/**', (route) => route.fulfill({ json: dramatic }));
   await openLyrics(page);
   const sheet = page.getByRole('dialog');
@@ -306,10 +306,8 @@ test('save words, find them, replay the sentence and delete', async ({ page }) =
   await expect(items).toHaveCount(1);
   await expect(items.first()).toContainText('/drəˈmætɪk/');
 
-  // ▶ plays the original sentence (12.4–16.85 s) of that episode
-  await items.first().getByRole('button', { name: /Nghe lại câu gốc/ }).click();
-  await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Phát', exact: true })).toBeVisible({ timeout: 8000 }); // stops at the sentence end
+  // no "replay the sentence" button: it breaks once the episode is deleted
+  await expect(page.getByRole('button', { name: /Nghe lại câu/ })).toHaveCount(0);
 
   // tapping the word reopens the dictionary with the saved sentence
   await items.first().locator('.saved-main').click();
@@ -363,12 +361,11 @@ test('full flow: import, listen, look up, save, settings, delete', async ({ page
   await expect(page.locator('.settings-row', { hasText: 'Từ đã lưu' }).locator('.value')).toHaveText('1');
   await expect(page.locator('.settings-row', { hasText: 'Từ đã tra' }).locator('.value')).toHaveText('1');
 
-  // delete the episode: the saved word stays, replay explains the episode is gone
+  // delete the episode: the saved word and its sentence stay
   await page.getByRole('link', { name: 'Thư viện' }).click();
   page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: /Xoá tập/ }).click({ force: true });
   await expect(page.locator('a.ep')).toHaveCount(0);
   await page.getByRole('link', { name: /Từ đã lưu/ }).click();
-  await page.getByRole('button', { name: /Nghe lại câu gốc/ }).click();
-  await expect(page.getByText('Tập này đã bị xoá khỏi thư viện')).toBeVisible();
+  await expect(page.locator('.saved-item')).toContainText('Most of us think change has to be dramatic.');
 });

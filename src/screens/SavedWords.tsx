@@ -1,19 +1,15 @@
 import { useEffect, useState } from 'preact/hooks';
 import { href } from '../core/router';
-import { loopRange } from '../core/repeat';
 import { filterSaved, savedSegment, sourceLabel } from '../core/savedWords';
-import { playSentence } from '../player/engine';
 import type { SavedWord } from '../storage/db';
 import { listSaved, removeSaved } from '../storage/savedWords';
 import { DictSheet } from './DictSheet';
-import { PlayIcon } from './ui';
 
 export function SavedWords() {
   const [list, setList] = useState<SavedWord[] | null>(null);
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState(false);
   const [open, setOpen] = useState<SavedWord | null>(null);
-  const [gone, setGone] = useState<number | null>(null);
 
   const reload = () => listSaved().then(setList).catch(() => setList([]));
   useEffect(() => {
@@ -21,11 +17,6 @@ export function SavedWords() {
   }, []);
 
   const shown = list ? filterSaved(list, query) : [];
-
-  const replay = async (x: SavedWord) => {
-    setGone(null);
-    if (!(await playSentence(x.episodeId, loopRange({ start: x.time, end: x.end })))) setGone(x.id!);
-  };
 
   const remove = async (x: SavedWord) => {
     await removeSaved(x.id!);
@@ -84,17 +75,11 @@ export function SavedWords() {
                 {x.ipa && <span class="saved-ipa">{x.ipa}</span>}
               </span>
               <span class="saved-sentence">“{x.sentence}”</span>
-              <span class="saved-source">
-                {gone === x.id ? 'Tập này đã bị xoá khỏi thư viện' : sourceLabel(x)}
-              </span>
+              <span class="saved-source">{sourceLabel(x)}</span>
             </button>
-            {editing ? (
+            {editing && (
               <button class="round-btn small danger" onClick={() => remove(x)} aria-label={`Xoá ${x.word}`}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></svg>
-              </button>
-            ) : (
-              <button class="round-btn small" onClick={() => replay(x)} aria-label={`Nghe lại câu gốc của ${x.word}`}>
-                <PlayIcon size={16} />
               </button>
             )}
           </li>

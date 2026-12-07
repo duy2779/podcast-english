@@ -200,6 +200,13 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - `npm test`: 99 test đạt; Playwright WebKit 12 test đạt (thêm 1: bấm 🔊 khi offline thì đọc "dramatic" bằng giọng en-US).
 - Việc còn dở: thử trên iPhone. Nếu vẫn không nghe: tắt chế độ im lặng (công tắc bên hông), tăng âm lượng.
 
+### 2026-12-07 · Bỏ "Nghe lại câu" trong từ điển (theo yêu cầu)
+Lý do: xoá tập thì câu gốc không phát được nữa.
+- `src/screens/DictSheet.tsx`: bỏ nút "Nghe lại câu" và dòng báo "tập đã bị xoá". Câu trong podcast vẫn hiện.
+- `src/screens/SavedWords.tsx`: bỏ nút ▶ "Nghe lại câu gốc" cạnh mỗi từ.
+- `src/player/engine.ts`: bỏ `playSentence`. `src/styles.css`: bỏ `.replay-btn`.
+- `e2e/lyrics.spec.ts`: sửa 2 test theo. Unit 99/99, e2e lyrics 12/12 qua.
+
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 
 Khi người dùng gõ **"Chạy Whisper cho <Volume/Lesson>"** (vd. "Chạy Whisper cho Volume 1 Lesson 02–10"), làm như sau, không hỏi lại:
@@ -218,6 +225,8 @@ Khi người dùng gõ **"Chạy Whisper cho <Volume/Lesson>"** (vd. "Chạy Whi
 |---|---|---|
 | 1 | 01 (2026-12-04) | 4 file, 38,6 phút audio, chạy 10 phút (nhanh 3,2–4,3x), JSON hợp lệ |
 | 1 | 02–10 (2026-12-05) | 38 file, chạy 107 phút (mỗi lesson 9–18 phút), 38/38 JSON hợp lệ |
+| 1 | 11–20 (2026-12-07) | 46 file, chạy 149 phút (mỗi lesson 8–19 phút), 46/46 JSON hợp lệ |
+| 1 | 21–39 (2026-12-07) | 76 file, chạy 256 phút (mỗi lesson 7–20 phút), 76/76 JSON hợp lệ. **Volume 1 xong: 164/164 MP3 có JSON** |
 
 ### 2026-12-04 · Sửa nhỏ sau Phase 4
 - Chặn zoom trên iPhone (chạm 2 lần và dùng 2 ngón): viewport `maximum-scale=1, user-scalable=no`, CSS `touch-action: manipulation`, chặn sự kiện `gesture*` và `touchmove` nhiều ngón trong `main.tsx`. Ô nhập chữ ≥16px để iOS không tự zoom khi gõ. Cỡ chữ phụ đề sẽ chỉnh trong app (Phase 6b).
