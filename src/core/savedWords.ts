@@ -16,7 +16,7 @@ function fold(s: string): string {
 export function filterSaved(list: SavedWord[], query: string): SavedWord[] {
   const q = fold(query);
   if (!q) return list;
-  return list.filter((x) => fold(x.word).includes(q) || fold(x.sentence).includes(q));
+  return list.filter((x) => [x.word, x.sentence, x.note ?? ''].some((s) => fold(s).includes(q)));
 }
 
 /** The saved sentence as a transcript segment, for the dictionary sheet. */

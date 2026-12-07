@@ -75,6 +75,12 @@ const RULES: [RegExp, string][] = [
 
 /** Words to try in order: the word itself, then simple base forms (max 3 tries). */
 export function lookupCandidates(word: string): string[] {
+  const space = word.indexOf(' ');
+  if (space > 0) {
+    // a phrase: try it as is, then with its first word in a base form ("looking forward to")
+    const rest = word.slice(space);
+    return lookupCandidates(word.slice(0, space)).map((first) => first + rest);
+  }
   const out = [word];
   if (word.length < 4) return out;
   for (const [re, to] of RULES) {

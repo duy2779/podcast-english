@@ -17,7 +17,7 @@ export interface Episode {
 
 export interface SavedWord {
   id?: number;
-  /** Normalized lookup key ("habit"). One record per word. */
+  /** Normalized lookup key ("habit", "look forward to"). One record per word or phrase. */
   word: string;
   episodeId: string;
   /** Episode title when saved, shown even if the episode is later deleted. */
@@ -29,8 +29,12 @@ export interface SavedWord {
   /** Sentence as displayed, and its words, so the dictionary sheet can be rebuilt. */
   sentence: string;
   words: string[];
-  /** Index of the tapped word in `words`. */
+  /** Index of the tapped word (first word of a phrase) in `words`. */
   wordIndex: number;
+  /** Words in a phrase ("look forward to" = 3). Missing for words saved before phrases (= 1). */
+  wordCount?: number;
+  /** Meaning written by the user. */
+  note?: string;
   ipa?: string;
   savedAt: number;
 }

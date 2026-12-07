@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { closeDb, countSavedWords, type SavedWord } from './db';
-import { findSaved, listSaved, removeSaved, saveWord } from './savedWords';
+import { findSaved, listSaved, removeSaved, saveWord, setNote } from './savedWords';
 
 const item = (word: string, savedAt: number): Omit<SavedWord, 'id'> => ({
   word,
@@ -37,6 +37,15 @@ describe('saved words', () => {
     const again = await saveWord(item('routine', 5));
     expect(again.id).toBe(a.id);
     expect(await countSavedWords()).toBe(1);
+  });
+
+  it('saves a phrase with its own meaning, and edits the meaning', async () => {
+    const p = await saveWord({ ...item('look forward to', 1), wordCount: 3, note: 'mong chờ' });
+    expect(await findSaved('look forward to')).toMatchObject({ wordCount: 3, note: 'mong chờ' });
+    await setNote(p.id!, '  rất mong  ');
+    expect((await findSaved('look forward to'))?.note).toBe('rất mong');
+    await setNote(p.id!, ' ');
+    expect((await findSaved('look forward to'))?.note).toBeUndefined();
   });
 
   it('survives an app restart', async () => {

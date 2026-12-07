@@ -18,6 +18,17 @@ export async function saveWord(x: Omit<SavedWord, 'id'>): Promise<SavedWord> {
   return { ...x, id };
 }
 
+/** Sets the user's own meaning; an empty one is removed. */
+export async function setNote(id: number, note: string): Promise<void> {
+  const d = await db();
+  const x = await d.get('savedWords', id);
+  if (!x) return;
+  const text = note.trim();
+  if (text) x.note = text;
+  else delete x.note;
+  await d.put('savedWords', x);
+}
+
 export async function removeSaved(id: number): Promise<void> {
   await (await db()).delete('savedWords', id);
 }

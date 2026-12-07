@@ -27,6 +27,11 @@ describe('filterSaved', () => {
     expect(filterSaved(list, 'whole new routine').map((x) => x.word)).toEqual(['routine']);
   });
 
+  it('matches the meaning written by the user', () => {
+    const own = { ...w('look forward to', 'I look forward to it.'), note: 'mong chờ' };
+    expect(filterSaved([own, ...list], 'mong cho').map((x) => x.word)).toEqual(['look forward to']);
+  });
+
   it('ignores accents and curly quotes in the query', () => {
     expect(filterSaved(list, 'dràmatic').map((x) => x.word)).toEqual(['dramatic']);
     expect(filterSaved([w("can't", "I can't stop.")], 'can’t')).toHaveLength(1);

@@ -1,3 +1,4 @@
+import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { href } from '../core/router';
 import { filterSaved, savedSegment, sourceLabel } from '../core/savedWords';
@@ -72,9 +73,20 @@ export function SavedWords() {
             <button class="saved-main" onClick={() => setOpen(x)} disabled={editing}>
               <span class="saved-word">
                 <b>{x.word}</b>
+                {(x.wordCount ?? 1) > 1 && <span class="saved-tag">Cụm</span>}
                 {x.ipa && <span class="saved-ipa">{x.ipa}</span>}
               </span>
-              <span class="saved-sentence">“{x.sentence}”</span>
+              {x.note && <span class="saved-note">{x.note}</span>}
+              <span class="saved-sentence">
+                “
+                {x.words.map((w, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && ' '}
+                    {i >= x.wordIndex && i < x.wordIndex + (x.wordCount ?? 1) ? <mark>{w}</mark> : w}
+                  </Fragment>
+                ))}
+                ”
+              </span>
               <span class="saved-source">{sourceLabel(x)}</span>
             </button>
             {editing && (
@@ -90,6 +102,7 @@ export function SavedWords() {
         <DictSheet
           seg={savedSegment(open)}
           wordIndex={open.wordIndex}
+          wordCount={open.wordCount}
           episodeId={open.episodeId}
           episodeTitle={open.episodeTitle}
           segmentIndex={open.segmentIndex}

@@ -128,7 +128,7 @@ test('tap a word in the current line opens the dictionary, pausing then resuming
   await expect(sheet.getByText('/drəˈmætɪk/')).toBeVisible();
   await expect(sheet.getByText('Sudden, large and easy to notice.')).toBeVisible();
   await expect(sheet.getByText('Đồng nghĩa:')).toBeVisible();
-  await expect(sheet.locator('.in-podcast strong')).toHaveText('dramatic.');
+  await expect(sheet.locator('.in-podcast .pw.on')).toHaveText('dramatic.');
   await expect(page.getByRole('button', { name: 'Phát', exact: true })).toBeAttached(); // paused (Q2)
 
   await sheet.getByRole('button', { name: 'Xong' }).click();
@@ -164,7 +164,7 @@ test('dictionary has English / Vietnamese tabs and always opens on English', asy
   await expect(sheet.getByText('Tính từ')).toBeVisible();
   await expect(sheet.getByText(/^Kịch, như kịch/)).toBeVisible();
   await expect(sheet.getByText('Sudden, large and easy to notice.')).toBeHidden();
-  await expect(sheet.locator('.in-podcast strong')).toHaveText('dramatic.'); // shared part stays
+  await expect(sheet.locator('.in-podcast .pw.on')).toHaveText('dramatic.'); // shared part stays
 
   // Reopening always starts on English.
   await sheet.getByRole('button', { name: 'Xong' }).click();
@@ -312,7 +312,7 @@ test('save words, find them and delete', async ({ page }) => {
   // tapping the word reopens the dictionary with the saved sentence
   await items.first().locator('.saved-main').click();
   await expect(sheet.getByRole('heading', { name: 'dramatic' })).toBeVisible();
-  await expect(sheet.locator('.in-podcast strong')).toHaveText('dramatic.');
+  await expect(sheet.locator('.in-podcast .pw.on')).toHaveText('dramatic.');
   await sheet.getByRole('button', { name: 'Xong' }).click();
 
   await page.getByPlaceholder('Tìm từ').fill('');
@@ -320,6 +320,51 @@ test('save words, find them and delete', async ({ page }) => {
   await page.getByRole('button', { name: 'Xoá imagine' }).click();
   await expect(items).toHaveCount(1);
   await expect(page.getByText('1 từ')).toBeVisible();
+});
+
+test('choose a phrase, write its meaning, find it in saved words', async ({ page }) => {
+  await page.route('https://api.dictionaryapi.dev/**', (route) =>
+    route.request().url().includes('%20')
+      ? route.fulfill({ status: 404, json: { title: 'No Definitions Found' } })
+      : route.fulfill({ json: dramatic }),
+  );
+  await openLyrics(page);
+  await line(page, 0).click();
+  await page.getByRole('button', { name: 'Tạm dừng' }).click();
+  await line(page, 0).getByRole('button', { name: 'dramatic.' }).click();
+  const sheet = page.getByRole('dialog');
+  const pick = sheet.locator('.in-podcast');
+
+  // grow to "to be dramatic", then shrink back to "be dramatic" and grow again
+  await pick.getByRole('button', { name: 'be', exact: true }).click();
+  await pick.getByRole('button', { name: 'to', exact: true }).click();
+  await expect(pick.locator('.pw.on')).toHaveText(['to', 'be', 'dramatic.']);
+  await expect(sheet.getByRole('heading', { name: 'to be dramatic' })).toBeVisible();
+  await expect(sheet.getByText('Từ điển không có từ “to be dramatic”')).toBeVisible();
+
+  // writing a meaning saves the phrase
+  await sheet.getByPlaceholder('Tự ghi nghĩa').fill('phải thật lớn lao');
+  await expect(sheet.getByRole('button', { name: 'Bỏ lưu từ' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Xong' }).click();
+
+  await page.goto('./#/saved');
+  const item = page.locator('.saved-item');
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText('to be dramatic');
+  await expect(item.locator('.saved-tag')).toHaveText('Cụm');
+  await expect(item.locator('.saved-note')).toHaveText('phải thật lớn lao');
+  await expect(item.locator('mark')).toHaveText(['to', 'be', 'dramatic.']);
+  await page.getByPlaceholder('Tìm từ').fill('lon lao'); // search the meaning, accents optional
+  await expect(item).toHaveCount(1);
+
+  // reopening shows the phrase and its meaning; edits are kept
+  await item.locator('.saved-main').click();
+  await expect(pick.locator('.pw.on')).toHaveText(['to', 'be', 'dramatic.']);
+  await expect(sheet.getByPlaceholder('Tự ghi nghĩa')).toHaveValue('phải thật lớn lao');
+  await sheet.getByPlaceholder('Tự ghi nghĩa').fill('cần thay đổi lớn');
+  await sheet.getByRole('button', { name: 'Xong' }).click();
+  await page.getByPlaceholder('Tìm từ').fill('');
+  await expect(item.locator('.saved-note')).toHaveText('cần thay đổi lớn');
 });
 
 test('full flow: import, listen, look up, save, settings, delete', async ({ page }) => {

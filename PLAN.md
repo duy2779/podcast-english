@@ -111,13 +111,14 @@ File `<tên-podcast>.json` đặt cạnh file `.mp3` cùng tên:
 ### 5.4 Từ điển (bottom sheet)
 - Kéo lên từ dưới, phụ đề vẫn thấy phía sau. Mặc định **tạm dừng audio** khi mở và phát tiếp khi đóng (Q2).
 - Hiển thị: từ, phiên âm IPA, nút 🔊 phát âm (audio từ API, nếu không có thì dùng giọng đọc của iOS), các nghĩa theo từ loại, ví dụ, từ đồng nghĩa.
-- **"Trong podcast"**: câu gốc có chứa từ, kèm nút nghe lại đúng câu đó.
+- **"Trong podcast"**: câu gốc có chứa từ (không có nút nghe lại câu, xem Q11). Chạm từ liền bên để chọn **cụm từ** (Phase 10).
+- Ô **"Nghĩa của bạn"**: tự ghi nghĩa cho từ hoặc cụm (Phase 10).
 - Nút **Lưu từ** (ghi lại từ, câu ngữ cảnh, tập, thời điểm).
 - Khi offline hoặc API không có từ: dùng bản đã cache nếu có. Nếu không, hiện hướng dẫn "Nhấn giữ vào từ → **Tra cứu**" để dùng từ điển có sẵn trên iPhone.
 - Nguồn: `https://api.dictionaryapi.dev/api/v2/entries/en/<word>`. Mọi kết quả đều được cache trong IndexedDB.
 
 ### 5.5 Từ đã lưu
-- Danh sách từ kèm câu ngữ cảnh và tên tập. Chạm vào để mở lại từ điển, nút ▶︎ để nghe lại câu gốc.
+- Danh sách từ và cụm từ kèm câu ngữ cảnh, tên tập và nghĩa tự ghi. Chạm vào để mở lại từ điển. Không có nút nghe lại câu (Q11).
 - Bản 1 chưa có flashcard hay ôn tập (có thể làm sau).
 
 ## 6. Lưu trữ (IndexedDB)
@@ -199,6 +200,10 @@ Cỡ phase: **S** = nhỏ (khoảng nửa phiên), **M** = vừa (khoảng 1 phi
 - Làm: rà theo chuẩn iOS (skill `ios-review`), khả năng truy cập, vùng an toàn của màn hình, chế độ sáng (nếu Q4 chọn có), màn Cài đặt (dung lượng đã dùng), README đầy đủ, test e2e Playwright cho cả luồng.
 - Bạn kiểm tra: dùng app một buổi học thật và ghi lại những chỗ khó dùng.
 
+**Phase 10 · Cụm từ và nghĩa tự ghi** (M, theo Q11)
+- Làm: trong sheet từ điển, các từ của câu "Trong podcast" chạm được. Chạm từ liền trước/liền sau để nối dài cụm, chạm từ ở đầu/cuối cụm để bỏ bớt, chạm từ không liền kề thì chọn lại từ đó. Chỉ chọn từ liền nhau (tối đa 8 từ). Có cụm thì tra cả cụm (dictionaryapi.dev có một số cụm), 🔊 đọc cả cụm, Lưu lưu cả cụm. Ô "Nghĩa của bạn" để tự ghi nghĩa; gõ nghĩa thì tự lưu từ/cụm. Màn Từ đã lưu: nhãn "Cụm", tô từ/cụm trong câu, hiện nghĩa tự ghi, tìm được theo nghĩa tự ghi. Dữ liệu: thêm `wordCount` và `note` vào `savedWords` (từ đã lưu cũ vẫn dùng được).
+- Bạn kiểm tra: chọn và lưu được cụm "look forward to"; tự ghi nghĩa rồi mở lại vẫn còn; Từ đã lưu hiện cụm có nhãn "Cụm" và nghĩa tự ghi.
+
 ---
 
 **Sau Phase 5** bạn đã có app nghe podcast dùng được. **Sau Phase 7** là có đủ 3 tính năng chính.
@@ -231,3 +236,4 @@ Các quyết định Q1–Q4 đã chốt ở mục 9.
 - **Q8 (2026-12-05):** **bỏ mốc thời gian** trên từng dòng phụ đề (thay Q1). Chạm vào dòng thì tua tới dòng đó. Cách chạm từ đã chốt ở Q9.
 - **Q9 (2026-12-05):** **chạm 2 bước**. Chạm dòng khác: tua tới dòng đó. Chạm một từ trong dòng **đang phát**: mở từ điển. Tra từ ở dòng khác thì chạm 2 lần (lần 1 tua, lần 2 tra).
 - **Q10 (2026-12-05):** sheet từ điển có **2 tab: Tiếng Anh và Tiếng Việt**, mỗi lần mở luôn mở tab **Tiếng Anh** trước (thay cách cũ là hiện nghĩa Việt ở đầu sheet).
+- **Q11 (2026-12-07):** **bỏ nút nghe lại câu gốc** (trong sheet từ điển và Từ đã lưu), vì xoá tập thì không nghe được nữa. Thêm **cụm từ** (chọn các từ liền nhau trong câu) và ô **tự ghi nghĩa** (Phase 10).

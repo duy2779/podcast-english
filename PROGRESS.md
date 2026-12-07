@@ -19,6 +19,7 @@
 | 7b | Nghĩa tiếng Việt | ✅ Đã duyệt |
 | 8 | Từ đã lưu | ✅ Đã duyệt |
 | 9 | Hoàn thiện | ✅ Đã duyệt |
+| 10 | Cụm từ và nghĩa tự ghi | ✅ Đã duyệt |
 
 Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã duyệt
 
@@ -38,6 +39,7 @@ Ký hiệu: ⏳ chưa làm · 🔨 đang làm · 👀 chờ duyệt · ✅ đã 
 - Q8: bỏ mốc thời gian trên dòng phụ đề, chạm dòng để tua.
 - Q9: chạm 2 bước. Chạm dòng khác thì tua; chạm từ trong dòng đang phát thì mở từ điển.
 - Q10: sheet từ điển có 2 tab (Tiếng Anh, Tiếng Việt), luôn mở tab Tiếng Anh trước (Phase 7b).
+- Q11: bỏ nút nghe lại câu gốc. Thêm cụm từ (từ liền nhau) và ô tự ghi nghĩa (Phase 10).
 
 ## Nhật ký
 
@@ -206,6 +208,16 @@ Lý do: xoá tập thì câu gốc không phát được nữa.
 - `src/screens/SavedWords.tsx`: bỏ nút ▶ "Nghe lại câu gốc" cạnh mỗi từ.
 - `src/player/engine.ts`: bỏ `playSentence`. `src/styles.css`: bỏ `.replay-btn`.
 - `e2e/lyrics.spec.ts`: sửa 2 test theo. Unit 99/99, e2e lyrics 12/12 qua.
+
+### 2026-12-07 · Phase 10 (Cụm từ và nghĩa tự ghi)
+- `src/core/phrase.ts` + test: `extendSelection` (chạm từ liền trước/sau thì nối cụm, chạm đầu/cuối cụm thì bỏ bớt, chạm từ khác thì chọn lại; tối đa 8 từ), `phraseKey` ("look forward to").
+- `src/core/dictionary.ts`: tra cụm như cũ, rồi thử dạng gốc của từ đầu ("looking forward to" → "look forward to"). Từ điển tiếng Việt chưa có cụm nên tab Tiếng Việt báo không có.
+- `src/storage/db.ts`: `SavedWord` thêm `wordCount`, `note` (không đổi phiên bản DB, từ lưu cũ vẫn dùng được). `src/storage/savedWords.ts`: `setNote`. `filterSaved` tìm cả trong nghĩa tự ghi.
+- `src/screens/DictSheet.tsx`: các từ trong "Trong podcast" chạm được để chọn cụm; ô "Nghĩa của bạn" (gõ vào là tự lưu). Mọi lần ghi xếp hàng, đóng sheet thì chờ ghi xong. Kéo từ thanh nắm luôn đóng được sheet (trước đây nội dung cuộn xuống vài px là không kéo được).
+- `src/screens/SavedWords.tsx`: nhãn "Cụm", tô từ/cụm trong câu, hiện nghĩa tự ghi.
+- `e2e/lyrics.spec.ts`: thêm test chọn cụm, ghi nghĩa, tìm theo nghĩa, sửa nghĩa. Unit 111/111, e2e 13/13.
+- Ghi chú: chạy riêng một test e2e (`-g`) thì test "manual scroll" lỗi, đã lỗi như vậy từ trước (chạy cả bộ thì qua). Một bản `vite preview` cũ để lại khoá ở cổng 4173, phải chạy Playwright với `--bypass-lock` (không sửa config).
+- Người dùng duyệt 2026-12-07, đã commit và push. Việc còn dở: thử trên iPhone.
 
 ## Chạy Whisper cho audio của người dùng (theo Q6)
 

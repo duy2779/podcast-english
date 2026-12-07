@@ -64,6 +64,12 @@ describe('lookupCandidates', () => {
     expect(lookupCandidates('running')).toEqual(['running', 'run', 'runn']);
     expect(lookupCandidates('making')).toEqual(['making', 'make', 'mak']);
   });
+  it('tries a phrase as is, then with the first word in a base form', () => {
+    expect(lookupCandidates('look forward to')).toEqual(['look forward to']);
+    expect(lookupCandidates('looking forward to')).toEqual(['looking forward to', 'looke forward to', 'look forward to']);
+    expect(lookupCandidates('gives up').slice(0, 2)).toEqual(['gives up', 'give up']);
+    expect(lookupCandidates('so far')).toEqual(['so far']);
+  });
   it('leaves short words alone', () => {
     expect(lookupCandidates('is')).toEqual(['is']);
     expect(lookupCandidates('bus')).toEqual(['bus']);

@@ -1,11 +1,11 @@
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Segment } from '../core/transcript';
-import { normalizeWord } from '../core/words';
+import { extendSelection, inSelection, phraseKey, type Selection } from '../core/phrase';
 import { pickEnglishVoice } from '../core/speech';
 import { getState, pause, play } from '../player/engine';
 import type { SavedWord } from '../storage/db';
-import { findSaved, removeSaved, saveWord } from '../storage/savedWords';
+import { findSaved, removeSaved, saveWord, setNote } from '../storage/savedWords';
 import { type Lookup, lookup } from '../storage/dictionary';
 import { type ViLookup, lookupVi } from '../storage/viDict';
 
@@ -16,10 +16,12 @@ const LOOKUP_HINT = (
 );
 
 /** Dictionary bottom sheet. Pauses the audio while open and resumes on close (Q2).
- *  Two tabs, English and Vietnamese meanings; always opens on English (Q10). */
+ *  Two tabs, English and Vietnamese meanings; always opens on English (Q10).
+ *  Tapping words next to the chosen one in "Trong podcast" chooses a phrase (Phase 10). */
 export function DictSheet({
   seg,
   wordIndex,
+  wordCount = 1,
   episodeId,
   episodeTitle,
   segmentIndex,
@@ -27,20 +29,35 @@ export function DictSheet({
 }: {
   seg: Segment;
   wordIndex: number;
+  /** Words in the phrase to open on (a saved phrase). */
+  wordCount?: number;
   episodeId: string;
   episodeTitle: string;
   segmentIndex: number;
   onClose: () => void;
 }) {
-  const word = normalizeWord(seg.words[wordIndex].w);
+  const words = seg.words.map((w) => w.w);
+  const [sel, setSel] = useState<Selection>({ start: wordIndex, count: wordCount });
+  const word = phraseKey(words, sel.start, sel.count);
+  const [note, setNoteText] = useState('');
+  const latestNote = useRef('');
+  /** Saves and note edits run one after another; closing waits for them. */
+  const writes = useRef<Promise<void>>(Promise.resolve());
+  const queue = (job: () => Promise<void>) => (writes.current = writes.current.then(job).catch((e) => console.error('sheet write failed', e)));
+  const close = () => writes.current.then(onClose);
   const [result, setResult] = useState<Lookup | null>(null);
   const [vi, setVi] = useState<ViLookup | null>(null);
   const [tab, setTab] = useState<'en' | 'vi'>('en');
-  const [saved, setSaved] = useState<SavedWord | null>(null);
+  const [saved, setSavedState] = useState<SavedWord | null>(null);
+  const savedRef = useRef<SavedWord | null>(null);
+  const setSaved = (x: SavedWord | null) => {
+    savedRef.current = x;
+    setSavedState(x);
+  };
   const wasPlaying = useRef(getState().playing);
   const sheet = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  useSwipeDown(sheet, scroller, onClose);
+  useSwipeDown(sheet, scroller, close);
 
   useEffect(() => {
     window.speechSynthesis?.getVoices(); // voices load lazily; ask early so the first tap has them
@@ -57,7 +74,16 @@ export function DictSheet({
     setVi(null);
     lookup(word).then((r) => live && setResult(r));
     lookupVi(word).then((r) => live && setVi(r));
-    findSaved(word).then((r) => live && setSaved(r ?? null)).catch(() => {});
+    // queued, so it cannot finish after (and undo) a save made while it runs
+    queue(async () => {
+      const r = await findSaved(word);
+      if (!live || !r) return;
+      setSaved(r);
+      if (!latestNote.current) {
+        setNoteText(r.note ?? '');
+        latestNote.current = r.note ?? '';
+      }
+    });
     return () => {
       live = false;
     };
@@ -82,31 +108,62 @@ export function DictSheet({
     synth.speak(u);
   };
 
-  const toggleSave = async () => {
-    if (saved) {
-      await removeSaved(saved.id!);
-      setSaved(null);
-      return;
-    }
-    setSaved(
-      await saveWord({
-        word,
-        episodeId,
-        episodeTitle,
-        segmentIndex,
-        time: seg.start,
-        end: seg.end,
-        sentence: seg.words.map((w) => w.w).join(' '),
-        words: seg.words.map((w) => w.w),
-        wordIndex,
-        ipa: entry?.phonetic || undefined,
-        savedAt: Date.now(),
-      }),
-    );
+  // Reset right in the tap: effects run later and would wipe a meaning typed in between.
+  const choose = (i: number) => {
+    const next = extendSelection(sel, i, words.length);
+    if (next.start === sel.start && next.count === sel.count) return;
+    setSel(next);
+    setSaved(null);
+    setNoteText('');
+    latestNote.current = '';
+  };
+
+  const record = (): Omit<SavedWord, 'id'> => {
+    const text = latestNote.current.trim();
+    return {
+      word,
+      episodeId,
+      episodeTitle,
+      segmentIndex,
+      time: seg.start,
+      end: seg.end,
+      sentence: words.join(' '),
+      words,
+      wordIndex: sel.start,
+      ...(sel.count > 1 && { wordCount: sel.count }),
+      ...(text && { note: text }),
+      ipa: entry?.phonetic || undefined,
+      savedAt: Date.now(),
+    };
+  };
+
+  const toggleSave = () =>
+    queue(async () => {
+      const x = savedRef.current;
+      if (x) {
+        await removeSaved(x.id!);
+        setSaved(null);
+      } else setSaved(await saveWord(record()));
+    });
+
+  // Writing a meaning saves the word or phrase; later edits update it.
+  const onNote = (value: string) => {
+    setNoteText(value);
+    latestNote.current = value;
+    queue(async () => {
+      const text = latestNote.current;
+      const x = savedRef.current;
+      if (x) {
+        if ((x.note ?? '') !== text.trim()) {
+          await setNote(x.id!, text);
+          savedRef.current = { ...x, note: text.trim() || undefined };
+        }
+      } else if (text.trim()) setSaved(await saveWord(record()));
+    });
   };
 
   return (
-    <div class="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div class="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-word" tabIndex={-1} ref={sheet}>
         <div class="sheet-grip" aria-hidden="true" />
         <div class="sheet-scroll" ref={scroller}>
@@ -131,15 +188,32 @@ export function DictSheet({
 
         <div class="in-podcast">
           <div class="in-podcast-label">Trong podcast</div>
-          <p class="selectable">
-            {seg.words.map((w, i) => (
+          <p class="phrase-pick">
+            {words.map((w, i) => (
               <Fragment key={i}>
                 {i > 0 && ' '}
-                {i === wordIndex ? <strong>{w.w}</strong> : w.w}
+                <button
+                  class={inSelection(sel, i) ? 'pw on' : 'pw'}
+                  aria-pressed={inSelection(sel, i)}
+                  onClick={() => choose(i)}
+                >
+                  {w}
+                </button>
               </Fragment>
             ))}
           </p>
+          <div class="in-podcast-hint">Chạm từ ngay trước hoặc sau để chọn cả cụm.</div>
         </div>
+
+        <label class="own-note">
+          <span class="in-podcast-label">Nghĩa của bạn</span>
+          <textarea
+            rows={2}
+            value={note}
+            placeholder="Tự ghi nghĩa (gõ vào là tự lưu)"
+            onInput={(e) => onNote(e.currentTarget.value)}
+          />
+        </label>
 
         <div class="dict-tabs" role="tablist" aria-label="Ngôn ngữ của nghĩa">
           {(
@@ -204,7 +278,7 @@ export function DictSheet({
           <div class="sheet-hint">
             Offline? Nhấn giữ một từ → <b>Tra cứu</b>
           </div>
-          <button class="done-btn" onClick={onClose}>
+          <button class="done-btn" onClick={close}>
             Xong
           </button>
         </div>
@@ -227,8 +301,9 @@ function useSwipeDown(
     let startY: number | null = null;
     let dy = 0;
     const onStart = (e: TouchEvent) => {
+      const onGrip = (e.target as Element | null)?.closest?.('.sheet-grip');
       const atTop = (scroller.current?.scrollTop ?? 0) <= 0;
-      startY = atTop && e.touches.length === 1 ? e.touches[0].clientY : null;
+      startY = (onGrip || atTop) && e.touches.length === 1 ? e.touches[0].clientY : null;
       dy = 0;
     };
     const onMove = (e: TouchEvent) => {
